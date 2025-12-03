@@ -1,0 +1,154 @@
+/* ============================================
+   Global Theme Toggle Button
+   Icon-only toggle that works over dynamic backgrounds
+   ============================================ */
+
+:root {
+    /* Theme toggle colors - Light mode */
+    --theme-toggle-bg: rgba(255, 255, 255, 0.95);
+    --theme-toggle-border: rgba(0, 0, 0, 0.15);
+    --theme-toggle-icon: #1e293b;
+    --theme-toggle-hover-bg: rgba(255, 255, 255, 1);
+    --theme-toggle-focus-ring: rgba(59, 130, 246, 0.5);
+}
+
+.theme-toggle-icon-btn {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+html[data-theme="dark"] {
+    /* Theme toggle colors - Dark mode */
+    --theme-toggle-bg: rgba(15, 23, 42, 0.6);
+    --theme-toggle-border: rgba(255, 255, 255, 0.2);
+    --theme-toggle-icon: #e5e7eb;
+    --theme-toggle-hover-bg: rgba(15, 23, 42, 0.8);
+    --theme-toggle-focus-ring: rgba(59, 130, 246, 0.6);
+}
+
+/* Theme Toggle Button - Icon Only */
+.theme-toggle-icon-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--theme-toggle-border);
+    background: var(--theme-toggle-bg);
+    color: var(--theme-toggle-icon);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1001; /* Above gradient overlays */
+    flex-shrink: 0;
+}
+
+.theme-toggle-icon-btn i {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1 !important;
+    color: inherit !important;
+    transition: transform 0.2s ease;
+}
+
+/* Hover state */
+.theme-toggle-icon-btn:hover {
+    background: var(--theme-toggle-hover-bg);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.theme-toggle-icon-btn:hover i {
+    transform: scale(1.1);
+}
+
+/* Focus state - Accessible focus ring */
+.theme-toggle-icon-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--theme-toggle-focus-ring);
+}
+
+.theme-toggle-icon-btn:focus-visible {
+    outline: 2px solid var(--theme-toggle-icon);
+    outline-offset: 2px;
+}
+
+/* Active state */
+.theme-toggle-icon-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Ensure visibility in light mode - never hide */
+.theme-toggle-icon-btn {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Light mode - dark icon for visibility */
+:root:not(.theme-dark) .theme-toggle-icon-btn,
+html[data-theme="light"] .theme-toggle-icon-btn {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border-color: rgba(0, 0, 0, 0.15) !important;
+    color: #1e293b !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+:root:not(.theme-dark) .theme-toggle-icon-btn:hover,
+html[data-theme="light"] .theme-toggle-icon-btn:hover {
+    background: rgba(255, 255, 255, 1) !important;
+    border-color: rgba(0, 0, 0, 0.25) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Dark mode - light icon */
+html.theme-dark .theme-toggle-icon-btn,
+html[data-theme="dark"] .theme-toggle-icon-btn {
+    background: rgba(15, 23, 42, 0.8) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #e5e7eb !important;
+}
+
+/* Dark mode adjustments */
+html[data-theme="dark"] .theme-toggle-icon-btn {
+    background: var(--theme-toggle-bg);
+    border-color: var(--theme-toggle-border);
+    color: var(--theme-toggle-icon);
+}
+
+html[data-theme="dark"] .theme-toggle-icon-btn:hover {
+    background: var(--theme-toggle-hover-bg);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Ensure icon is always visible over dynamic backgrounds */
+.landing-nav .theme-toggle-icon-btn,
+.login-form-container .theme-toggle-icon-btn {
+    position: relative;
+    z-index: 1001;
+}
+
+/* Integration with nav-links */
+.nav-links .theme-toggle-icon-btn {
+    margin: 0;
+}
+
+/* Integration with form-header */
+.form-header .theme-toggle-icon-btn {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+

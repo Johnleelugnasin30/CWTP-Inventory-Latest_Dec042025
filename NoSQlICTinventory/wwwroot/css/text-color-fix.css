@@ -1,0 +1,50 @@
+/* CRITICAL FIX: Ensure white text stays white in sidebar and headers */
+/* This file must load AFTER tokens.css and ui-refine.css */
+
+/* Sidebar - Force white text */
+.sidebar,
+.sidebar * {
+    color: #e5f0ff !important;
+}
+
+.sidebar .nav-link,
+.sidebar .nav-link span,
+.sidebar .nav-link i,
+.sidebar .nav-group-title,
+.sidebar-header,
+.sidebar-header *,
+.sidebar-header span,
+.sidebar-header div {
+    color: #e5f0ff !important;
+}
+
+/* Section headers - Force white text */
+.section-header,
+.section-header *,
+.section-header span,
+.section-header i,
+.data-card-header,
+.data-card-header *,
+.data-card-header span,
+.data-card-header i,
+.data-card-title,
+.data-card-title *,
+.data-card-title i {
+    color: white !important;
+}
+
+/* Override any CSS variable that might affect these */
+.sidebar {
+    --text: #e5f0ff !important;
+    --ink: #e5f0ff !important;
+}
+
+.section-header,
+.data-card-header {
+    --text: white !important;
+    --ink: white !important;
+}
+
+
+
+

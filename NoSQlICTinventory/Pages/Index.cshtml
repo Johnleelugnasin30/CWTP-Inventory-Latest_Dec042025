@@ -1,0 +1,481 @@
+﻿@page
+@model NoSQlICTinventory.Pages.IndexModel
+@{
+    ViewData["Title"] = "CWTP Asset Inventory - Companion with the Poor";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CWTP ICT Asset Inventory Management System - Streamline your organization's asset tracking with advanced QR technology and real-time monitoring.">
+    <title>@ViewData["Title"]</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="~/css/shared.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/landing-page.css" asp-append-version="true" />
+    
+    <!-- Force light mode on landing page -->
+    <script>
+        (function() {
+            const html = document.documentElement;
+            html.setAttribute('data-theme', 'light');
+            html.classList.remove('theme-dark');
+        })();
+    </script>
+    <link rel="stylesheet" href="~/css/mobile-responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-fixes.css" asp-append-version="true" />
+    <script src="~/js/mobile-menu.js" asp-append-version="true"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background"></div>
+    <div class="background-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="landing-nav" id="mainNav">
+        <div class="container">
+            <div class="nav-left">
+                <a class="brand" asp-area="" asp-page="/Index">
+                    <div class="logo-container">
+                        <img src="~/images/sCWtp (1).jpg" alt="CWTP Logo">
+                    </div>
+                    <span>ICT Asset Inventory</span>
+                </a>
+            </div>
+
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="nav-links" id="navLinks">
+                <a href="#home"><i class=""></i> Home</a>
+                <a href="#goals"><i class=""></i> Our Goals</a>
+                <a href="#team"><i class=""></i> Team</a>
+                <a class="btn" asp-area="" asp-page="/Account/Login">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-shield-halved"></i>
+                <span>CWTP - Companion with the Poor</span>
+            </div>
+
+            <h1 class="hero-title">
+                ICT Asset Inventory<br>Management System
+            </h1>
+
+            <p class="hero-description">
+                Streamline your organization's asset tracking with advanced QR technology,
+                real-time monitoring, and comprehensive reporting capabilities.
+            </p>
+        </div>
+
+        <div class="scroll-indicator">
+            <a href="#goals">
+                <span>Scroll Down</span>
+                <i class="fas fa-chevron-down"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Goals Section -->
+    <section class="goals-section" id="goals">
+        <div class="goals-content">
+            <div class="goals-header">
+                <div class="goals-icon">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h2>Our System Goals</h2>
+                <p class="goals-subtitle">
+                    Empowering efficient asset management through innovative technology solutions
+                </p>
+            </div>
+
+            <div class="goals-grid">
+                <div class="goal-card" tabindex="0">
+                    <div class="goal-icon">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                    <h3>Enhanced Security</h3>
+                    <p>Complete asset tracking with multi-layer authentication and real-time monitoring for maximum protection.</p>
+                </div>
+
+                <div class="goal-card" tabindex="0">
+                    <div class="goal-icon">
+                        <i class="fas fa-gauge-high"></i>
+                    </div>
+                    <h3>Peak Efficiency</h3>
+                    <p>Automated workflows with QR integration reduce manual errors and accelerate inventory processes.</p>
+                </div>
+
+                <div class="goal-card" tabindex="0">
+                    <div class="goal-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3>Full Transparency</h3>
+                    <p>Comprehensive audit trails ensure complete visibility of all asset movements and administrative actions.</p>
+                </div>
+
+                <div class="goal-card" tabindex="0">
+                    <div class="goal-icon">
+                        <i class="fas fa-handshake-angle"></i>
+                    </div>
+                    <h3>Community Impact</h3>
+                    <p>Optimize resource allocation to maximize our positive impact on communities we serve.</p>
+                </div>
+
+                <div class="goal-card" tabindex="0">
+                    <div class="goal-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <h3>User Experience</h3>
+                    <p>Intuitive interface design enables staff to efficiently manage and access asset information.</p>
+                </div>
+
+                <div class="goal-card" tabindex="0">
+                    <div class="goal-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Scalable Growth</h3>
+                    <p>Future-proof architecture that adapts to organizational growth while maintaining performance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Developers Section -->
+    <section class="developers-section" id="team">
+        <div class="developers-content">
+            <div class="developers-header">
+                <div class="goals-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h2>Development Team</h2>
+                <p class="developers-intro">
+                    The talented professionals behind the ICT Asset Inventory Management System
+                </p>
+            </div>
+
+            <div class="developers-grid">
+                <div class="developer-card" tabindex="0">
+                    <div class="developer-avatar">
+                        <img src="~/images/dev/johnlee (2).png" alt="Johnlee Lugnasin" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback" style="display:none;"><i class="fas fa-user"></i></div>
+                    </div>
+                    <h3>Johnlee Lugnasin</h3>
+                    <p class="developer-role">Lead Developer</p>
+                </div>
+
+                <div class="developer-card" tabindex="0">
+                    <div class="developer-avatar">
+                        <img src="~/images/dev/charles (2).jpg" alt="Charles Palustre" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback" style="display:none;"><i class="fas fa-user"></i></div>
+                    </div>
+                    <h3>Charles Palustre</h3>
+                    <p class="developer-role">Asst.Developer</p>
+                </div>
+
+                <div class="developer-card" tabindex="0">
+                    <div class="developer-avatar">
+                        <img src="~/images/dev/otep (2).jpg" alt="Joseph Jasareno" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback" style="display:none;"><i class="fas fa-user"></i></div>
+                    </div>
+                    <h3>Joseph Jasareno</h3>
+                    <p class="developer-role">System Architect</p>
+                </div>
+
+                <div class="developer-card" tabindex="0">
+                    <div class="developer-avatar">
+                        <img src="~/images/dev/cla (2).jpg" alt="Clarence Gozanes" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback" style="display:none;"><i class="fas fa-user"></i></div>
+                    </div>
+                    <h3>Clarence Gozanes</h3>
+                    <p class="developer-role">Asst.System Architect</p>
+                </div>
+
+                <div class="developer-card" tabindex="0">
+                    <div class="developer-avatar">
+                        <img src="~/images/dev/jericho.jpg" alt="Jericho Santos" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback" style="display:none;"><i class="fas fa-user"></i></div>
+                    </div>
+                    <h3>Jericho Santos</h3>
+                    <p class="developer-role">Documentation</p>
+                </div>
+
+                <div class="developer-card" tabindex="0">
+                    <div class="developer-avatar">
+                        <img src="~/images/dev/hommer (2).jpg" alt="Hommer Ebano" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback" style="display:none;"><i class="fas fa-user"></i></div>
+                    </div>
+                    <h3>Hommer Ebano</h3>
+                    <p class="developer-role">Technical Writer</p>
+                </div>
+
+                <div class="developer-card" tabindex="0">
+                    <div class="developer-avatar">
+                        <img src="~/images/dev/adrian.jpg" alt="Adrian Pugoy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback" style="display:none;"><i class="fas fa-user"></i></div>
+                    </div>
+                    <h3>Adrian Pugoy</h3>
+                    <p class="developer-role">Technical Writer</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <p>&copy; @DateTime.Now.Year <a href="#">CWTP - Companion with the Poor</a>. All rights reserved.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // ============================================
+        // Mobile Menu Toggle
+        // ============================================
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        mobileMenuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = mobileMenuToggle.querySelector('i');
+            if (navLinks.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                const icon = mobileMenuToggle.querySelector('i');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            });
+        });
+
+        // ============================================
+        // Smooth Scroll for Navigation
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const offset = 100;
+                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // ============================================
+        // Navbar Scroll Effect
+        // ============================================
+        const mainNav = document.getElementById('mainNav');
+        let lastScroll = 0;
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+
+            // Add shadow and background on scroll
+            if (currentScroll > 50) {
+                mainNav.classList.add('scrolled');
+            } else {
+                mainNav.classList.remove('scrolled');
+            }
+
+            lastScroll = currentScroll;
+        });
+
+        // ============================================
+        // Intersection Observer for Animations
+        // ============================================
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+
+                    // Add staggered animation to children if it's a grid
+                    const children = entry.target.querySelectorAll('.goal-card, .developer-card');
+                    children.forEach((child, index) => {
+                        setTimeout(() => {
+                            child.classList.add('fade-in');
+                        }, index * 100);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        // Observe cards
+        document.querySelectorAll('.goal-card, .developer-card').forEach(el => {
+            el.classList.add('fade-in-ready');
+            observer.observe(el);
+        });
+
+        // Observe sections
+        document.querySelectorAll('.goals-header, .developers-header').forEach(el => {
+            el.classList.add('fade-in-ready');
+            observer.observe(el);
+        });
+
+        // ============================================
+        // Parallax Effect for Hero
+        // ============================================
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const heroContent = document.querySelector('.hero-content');
+
+            if (heroContent && scrolled < window.innerHeight) {
+                heroContent.style.transform = `translateY(${scrolled * 0.3}px)`;
+                heroContent.style.opacity = 1 - (scrolled * 0.002);
+            }
+        });
+
+        // ============================================
+        // Typing Effect for Hero Title (Optional)
+        // ============================================
+        function typeWriter(element, text, speed = 50) {
+            let i = 0;
+            element.innerHTML = '';
+
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+
+            type();
+        }
+
+        // ============================================
+        // Card Tilt Effect
+        // ============================================
+        document.querySelectorAll('.goal-card, .developer-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            });
+        });
+
+        // ============================================
+        // Counter Animation for Stats (if needed)
+        // ============================================
+        function animateCounter(element, target, duration = 2000) {
+            let start = 0;
+            const increment = target / (duration / 16);
+
+            function updateCounter() {
+                start += increment;
+                if (start < target) {
+                    element.textContent = Math.floor(start);
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    element.textContent = target;
+                }
+            }
+
+            updateCounter();
+        }
+
+        // ============================================
+        // Keyboard Navigation for Cards
+        // ============================================
+        document.querySelectorAll('.goal-card, .developer-card').forEach(card => {
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    card.click();
+                }
+            });
+        });
+
+        // ============================================
+        // Mobile Menu Toggle
+        // ============================================
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const navLinks = document.getElementById('navLinks');
+        
+        if (mobileMenuToggle && navLinks) {
+            mobileMenuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                const icon = mobileMenuToggle.querySelector('i');
+                if (icon) {
+                    if (navLinks.classList.contains('active')) {
+                        icon.className = 'fas fa-times';
+                    } else {
+                        icon.className = 'fas fa-bars';
+                    }
+                }
+            });
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!navLinks.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
+                    navLinks.classList.remove('active');
+                    const icon = mobileMenuToggle.querySelector('i');
+                    if (icon) {
+                        icon.className = 'fas fa-bars';
+                    }
+                }
+            });
+        }
+
+        // ============================================
+        // Preloader (Optional)
+        // ============================================
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+
+            // Trigger hero animations after load
+            const heroContent = document.querySelector('.hero-content');
+            if (heroContent) {
+                heroContent.style.opacity = '1';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+@* Stat Card Component for KPIs *@
+@{
+    string label = ViewData["StatLabel"] as string ?? "";
+    string value = ViewData["StatValue"] as string ?? "";
+    string icon = ViewData["StatIcon"] as string ?? "";
+    string iconType = ViewData["StatIconType"] as string ?? "primary";
+}
+
+<div class="stat-card">
+    @if (!string.IsNullOrEmpty(icon))
+    {
+        <div class="stat-card-icon @iconType">
+            <i class="@icon"></i>
+        </div>
+    }
+    <div class="stat-card-label">@label</div>
+    <div class="stat-card-value">@value</div>
+</div>
+
+
+
+

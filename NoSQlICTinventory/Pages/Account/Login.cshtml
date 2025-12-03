@@ -1,0 +1,571 @@
+@page
+@model NoSQlICTinventory.Pages.Account.LoginModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login - CWTP Asset Inventory System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/shared.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/text-color-fix.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme-toggle.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mobile-responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-fixes.css" asp-append-version="true" />
+    
+    <!-- Early Theme Initialization - Prevents Flash -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('theme');
+            const theme = (saved === 'light' || saved === 'dark') ? saved : 'light';
+            const html = document.documentElement;
+            html.setAttribute('data-theme', theme);
+            if (theme === 'dark') {
+                html.classList.add('theme-dark');
+            }
+        })();
+    </script>
+    
+    <script src="~/js/theme-toggle.js" asp-append-version="true"></script>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Left Panel - Branding -->
+        <div class="login-branding">
+            <div class="branding-content">
+                <div class="cwtp-logo-large">
+                    <img src="~/images/sCWtp (1).jpg" alt="CWTP Logo">
+                </div>
+                <h1 class="branding-title">CWTP Asset Inventory</h1>
+                <p class="branding-subtitle">Companion With The Poor</p>
+
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-halved"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>Secure Access</h4>
+                            <p>Multi-layer authentication with OTP verification</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>QR Code Tracking</h4>
+                            <p>Advanced asset management with QR technology</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>Real-time Monitoring</h4>
+                            <p>Track assets and requests in real-time</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-users-gear"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>User Management</h4>
+                            <p>Comprehensive user and role management system</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Login Form -->
+        <div class="login-form-container">
+            <div class="login-form-wrapper">
+                <div class="form-header">
+                    <div>
+                        <h1>Welcome Companions</h1>
+                        <p>Sign in to your account to continue</p>
+                    </div>
+                </div>
+
+                <form method="post" autocomplete="off" id="loginForm">
+                    <input type="hidden" asp-for="Mode" value="user" id="modeInput" />
+
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email or Username</label>
+                        <input asp-for="Input.Email" type="text" placeholder="admin or name@example.com" autocomplete="off" id="emailInput" />
+                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input asp-for="Input.Password" type="password" placeholder="••••••••" autocomplete="off" id="passwordInput" />
+                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    </div>
+
+                    <input type="hidden" asp-for="Input.AdminKey" id="adminKeyInput" />
+
+                    <button type="submit" class="submit-button" id="submitBtn">
+                        <span class="btn-text"><i class="fas fa-sign-in-alt"></i> Sign In</span>
+                        <span class="btn-loading" style="display: none;"><i class="fas fa-spinner fa-spin"></i> Signing in...</span>
+                    </button>
+
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        @if (Model.ErrorMessage == "OTP_REQUIRED" || Model.ErrorMessage == "ADMIN_KEY_REQUIRED")
+                        {
+                            <!-- Modal will be shown automatically via JavaScript -->
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+                            </div>
+                        }
+                    }
+                    else if (!string.IsNullOrEmpty(Model.Message))
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> @Model.Message
+                        </div>
+                    }
+
+                    <div class="form-links">
+                        <a asp-page="/Account/ForgotPassword"><i class="fas fa-key"></i> Forgot password?</a>
+                        <a asp-page="/Registration"><i class="fas fa-user-plus"></i> Create account</a>
+                    </div>
+                </form>
+
+                <div class="back-home">
+                    <a asp-page="/Index">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Key Modal -->
+    <div id="adminKeyModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('adminKeyModal')" aria-label="Close">&times;</button>
+            <div class="modal-header">
+                <h2><i class="fas fa-shield-halved"></i> Admin Verification</h2>
+                <p>Enter your admin key to access the dashboard</p>
+            </div>
+            <form id="adminKeyForm">
+                <div class="form-group">
+                    <label><i class="fas fa-key"></i> Admin Key</label>
+                    <input type="password" id="adminKeyField" placeholder="Enter your admin key" autocomplete="off" required />
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal btn-modal-secondary" onclick="closeModal('adminKeyModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn-modal btn-modal-primary">
+                        <i class="fas fa-check"></i> Verify
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- OTP Modal -->
+    <div id="otpModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('otpModal')" aria-label="Close">&times;</button>
+            <div class="modal-header">
+                <h2><i class="fas fa-mobile-screen"></i> Verification Code</h2>
+                <p>Enter the 6-digit code sent to your email</p>
+            </div>
+            <form id="otpForm">
+                <div class="otp-input-group">
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required />
+                </div>
+                <input type="hidden" id="otpCode" />
+                <div class="remember-device">
+                    <label>
+                        <input type="checkbox" id="rememberOtp" name="rememberOtp" />
+                        <span>Remember this device for 30 days</span>
+                    </label>
+                    <small>
+                        <i class="fas fa-info-circle"></i> You won't need to enter OTP again during this period.
+                    </small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal btn-modal-secondary" onclick="closeModal('otpModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn-modal btn-modal-primary" id="otpSubmitBtn">
+                        <i class="fas fa-check-circle"></i> Verify Code
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // ============================================
+        // OTP Input Handling - Enhanced
+        // ============================================
+        const otpInputs = document.querySelectorAll('.otp-input');
+
+        otpInputs.forEach((input, index) => {
+            // Auto-focus next input
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+
+                // Only allow numbers
+                e.target.value = value.replace(/[^0-9]/g, '');
+
+                if (e.target.value.length === 1 && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+
+                updateOtpCode();
+                checkOtpComplete();
+            });
+
+            // Handle backspace
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+                // Handle arrow keys
+                if (e.key === 'ArrowLeft' && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+                if (e.key === 'ArrowRight' && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+            });
+
+            // Handle paste
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const paste = e.clipboardData.getData('text').replace(/[^0-9]/g, '');
+                if (paste.length >= 6) {
+                    paste.slice(0, 6).split('').forEach((char, i) => {
+                        if (otpInputs[i]) {
+                            otpInputs[i].value = char;
+                        }
+                    });
+                    updateOtpCode();
+                    checkOtpComplete();
+                    otpInputs[5].focus();
+                }
+            });
+
+            // Select all on focus
+            input.addEventListener('focus', (e) => {
+                e.target.select();
+            });
+        });
+
+        function updateOtpCode() {
+            const code = Array.from(otpInputs).map(input => input.value).join('');
+            document.getElementById('otpCode').value = code;
+        }
+
+        function checkOtpComplete() {
+            const code = document.getElementById('otpCode').value;
+            const submitBtn = document.getElementById('otpSubmitBtn');
+            if (code.length === 6) {
+                submitBtn.classList.add('ready');
+            } else {
+                submitBtn.classList.remove('ready');
+            }
+        }
+
+        // ============================================
+        // Modal Functions
+        // ============================================
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+
+                // Trigger animation
+                requestAnimationFrame(() => {
+                    modal.classList.add('show');
+                });
+
+                // Focus first input
+                setTimeout(() => {
+                    const firstInput = modal.querySelector('input');
+                    if (firstInput) firstInput.focus();
+                }, 300);
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }, 300);
+            }
+        }
+
+        // Close modal on backdrop click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+
+        // ============================================
+        // Page Load - Check for Required Modals
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const errorMessage = '@Model.ErrorMessage';
+
+            if (errorMessage === 'OTP_REQUIRED') {
+                showModal('otpModal');
+            } else if (errorMessage === 'ADMIN_KEY_REQUIRED') {
+                showModal('adminKeyModal');
+            }
+
+            // Add floating label effect
+            document.querySelectorAll('.form-group input').forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', () => {
+                    if (!input.value) {
+                        input.parentElement.classList.remove('focused');
+                    }
+                });
+                // Check initial state
+                if (input.value) {
+                    input.parentElement.classList.add('focused');
+                }
+            });
+        });
+
+        // ============================================
+        // Login Form Submission
+        // ============================================
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('emailInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnLoading = submitBtn.querySelector('.btn-loading');
+
+            // Clear previous alerts
+            document.querySelectorAll('.alert').forEach(alert => alert.remove());
+
+            // Show loading state
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline-flex';
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+
+            // Check for admin login
+            if (email.toLowerCase() === 'admin' && password === 'admin123') {
+                resetSubmitButton();
+                showModal('adminKeyModal');
+                return;
+            }
+
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const response = await fetch('/Account/Login?handler=RequestOtp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                if (!response.ok) throw new Error('Network response was not ok');
+
+                const result = await response.json();
+
+                // Handle admin/editor login
+                if (result.message && (result.message.includes('Admin') || result.message.includes('Editor'))) {
+                    resetSubmitButton();
+                    showModal('adminKeyModal');
+                    return;
+                }
+
+                // Handle successful OTP request
+                if (result.success) {
+                    resetSubmitButton();
+
+                    // Skip OTP if user is remembered
+                    if (result.skipOtp === true) {
+                        document.getElementById('loginForm').submit();
+                        return;
+                    }
+
+                    // Show OTP modal
+                    showModal('otpModal');
+                    return;
+                }
+
+                // Show error
+                resetSubmitButton();
+                showAlert(result.message || 'Error requesting OTP. Please try again.', 'danger');
+
+            } catch (error) {
+                console.error('Error:', error);
+                resetSubmitButton();
+                showAlert('Network error. Please check your connection and try again.', 'danger');
+            }
+        });
+
+        function resetSubmitButton() {
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnLoading = submitBtn.querySelector('.btn-loading');
+
+            btnText.style.display = 'inline-flex';
+            btnLoading.style.display = 'none';
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `<i class="fas fa-${type === 'danger' ? 'exclamation-circle' : 'info-circle'}"></i> ${message}`;
+
+            const form = document.getElementById('loginForm');
+            const existingAlert = form.querySelector('.alert');
+            if (existingAlert) existingAlert.remove();
+
+            const submitBtn = document.getElementById('submitBtn');
+            form.insertBefore(alertDiv, submitBtn.nextSibling);
+        }
+
+        // ============================================
+        // Admin Key Form Submission
+        // ============================================
+        document.getElementById('adminKeyForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const adminKey = document.getElementById('adminKeyField').value;
+            document.getElementById('adminKeyInput').value = adminKey;
+            document.getElementById('modeInput').value = 'admin';
+
+            // Show loading
+            const btn = e.target.querySelector('.btn-modal-primary');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            btn.disabled = true;
+
+            document.getElementById('loginForm').submit();
+        });
+
+        // ============================================
+        // OTP Form Submission
+        // ============================================
+        document.getElementById('otpForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const otp = document.getElementById('otpCode').value;
+            const rememberOtp = document.getElementById('rememberOtp').checked;
+
+            if (otp.length !== 6) {
+                showOtpError('Please enter the complete 6-digit verification code.');
+                return;
+            }
+
+            // Add OTP to form
+            let otpInput = document.querySelector('input[name="Input.Otp"]');
+            if (!otpInput) {
+                otpInput = document.createElement('input');
+                otpInput.type = 'hidden';
+                otpInput.name = 'Input.Otp';
+                document.getElementById('loginForm').appendChild(otpInput);
+            }
+            otpInput.value = otp;
+
+            // Add remember flag
+            let rememberInput = document.querySelector('input[name="Input.RememberOtp"]');
+            if (!rememberInput) {
+                rememberInput = document.createElement('input');
+                rememberInput.type = 'hidden';
+                rememberInput.name = 'Input.RememberOtp';
+                document.getElementById('loginForm').appendChild(rememberInput);
+            }
+            rememberInput.value = rememberOtp ? 'true' : 'false';
+
+            // Show loading state
+            const submitBtn = document.getElementById('otpSubmitBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            submitBtn.disabled = true;
+
+            document.getElementById('loginForm').submit();
+        });
+
+        function showOtpError(message) {
+            const form = document.getElementById('otpForm');
+            let errorDiv = form.querySelector('.alert');
+
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'alert alert-danger';
+                errorDiv.style.marginTop = '1rem';
+                form.insertBefore(errorDiv, form.querySelector('.remember-device'));
+            }
+
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+
+            // Shake animation
+            otpInputs.forEach(input => {
+                input.style.animation = 'shake 0.5s ease';
+                setTimeout(() => input.style.animation = '', 500);
+            });
+        }
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @@keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

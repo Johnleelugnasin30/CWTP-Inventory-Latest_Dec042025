@@ -1,0 +1,140 @@
+/* Login History Page Styles */
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif;
+}
+
+.history-header h2 {
+    font-size: 3.5rem !important;
+    font-weight: 800 !important;
+    color: #212529 !important;
+    letter-spacing: -1px;
+}
+
+.history-header .text-uppercase {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px;
+}
+
+.history-header p.text-muted {
+    font-size: 1.4rem !important;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-box {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border-left: 4px solid;
+}
+
+.stat-box.total { border-left-color: #0dcaf0; }
+.stat-box.admin { border-left-color: #dc3545; }
+.stat-box.user { border-left-color: #2D7A4F; }
+.stat-box.today { border-left-color: #ffc107; }
+
+.stat-box h3 {
+    font-size: 3.5rem !important;
+    font-weight: 800 !important;
+    margin: 0;
+    color: #212529;
+    letter-spacing: -2px;
+}
+
+.stat-box p {
+    margin: 0.5rem 0 0 0;
+    color: #6c757d;
+    font-size: 1.3rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700 !important;
+}
+
+.filter-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.filter-card label {
+    font-size: 1.3rem !important;
+    font-weight: 600 !important;
+}
+
+.filter-card select,
+.filter-card input {
+    font-size: 1.2rem !important;
+    padding: 0.8rem 1rem !important;
+}
+
+.history-table {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.history-table table {
+    margin: 0;
+}
+
+.history-table thead {
+    background: #f8f9fa;
+}
+
+.history-table th {
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    font-size: 1.3rem !important;
+    letter-spacing: 0.5px;
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+    padding: 1.5rem !important;
+}
+
+.history-table td {
+    padding: 1.5rem !important;
+    vertical-align: middle;
+    font-size: 1.2rem !important;
+}
+
+.history-table .badge {
+    font-size: 1.1rem !important;
+    padding: 0.6rem 1rem !important;
+    font-weight: 600 !important;
+}
+
+.btn {
+    font-size: 1.2rem !important;
+    padding: 0.8rem 1.5rem !important;
+    font-weight: 600 !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

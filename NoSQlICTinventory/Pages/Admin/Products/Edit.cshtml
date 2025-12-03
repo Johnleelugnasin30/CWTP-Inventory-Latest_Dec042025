@@ -1,0 +1,150 @@
+@page "{id?}"
+@model NoSQlICTinventory.Pages.Admin.Products.EditModel
+@{
+    ViewData["Title"] = "Edit Product";
+    var userRole = User.FindFirst("role")?.Value ?? "";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product - CWTP Asset Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/material-dashboard.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+</head>
+<body>
+@if (userRole == "editor")
+{
+    @await Html.PartialAsync("_EditorSidebar")
+}
+else
+{
+    @await Html.PartialAsync("_AdminSidebar")
+}
+
+<main class="main-content">
+    <div class="dashboard-header">
+        <div class="header-flex">
+            <div class="header-left">
+                <h1><i class="fas fa-edit"></i> Edit Product</h1>
+                <p>Update product information and details</p>
+            </div>
+            <div class="header-actions">
+                <a asp-page="/Admin/Products" class="btn-action btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Products
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="breadcrumb">
+        <a href="#">Home</a>
+        <span class="breadcrumb-separator">/</span>
+        <a href="/Admin/Products">Products</a>
+        <span class="breadcrumb-separator">/</span>
+        <span>Edit</span>
+    </div>
+
+    <div class="enhanced-table-card" style="margin-top: 2rem;">
+        <div class="enhanced-table-header" style="background: linear-gradient(135deg, #8B2635 0%, #5c0017 100%);">
+            <div class="enhanced-table-title" style="color: white;">
+                <i class="fas fa-edit"></i>
+                <span>Edit Product</span>
+            </div>
+        </div>
+        <div class="enhanced-table-body" style="padding: 2rem;">
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Product.Id" />
+                <input type="hidden" asp-for="Product.QrUrl" />
+                <input type="hidden" asp-for="Product.ImageUrl" />
+                
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="font-size: 1.25rem; padding: 1.5rem 2rem;"></div>
+
+                @if (!string.IsNullOrEmpty(Model.Product.QrUrl))
+                {
+                    <div class="data-card" style="text-align: center; margin-bottom: 2rem;">
+                        <div class="data-card-header">
+                            <div class="data-card-title" style="font-size: 1.5rem;">
+                                <i class="fas fa-qrcode"></i> Current QR Code
+                            </div>
+                        </div>
+                        <div class="data-card-body" style="padding: 2rem;">
+                            <img src="@Model.Product.QrUrl" alt="QR Code" style="max-width: 300px; width: 100%; border-radius: 12px; border: 2px solid var(--border-color); padding: 1rem; background: var(--card-bg); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);" />
+                            <p style="color: var(--text-secondary); margin-top: 1.5rem; font-size: 1.25rem;">Scan this QR code to test</p>
+                        </div>
+                    </div>
+                }
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label asp-for="Product.Name" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; display: block; color: var(--text-primary);"><i class="fas fa-tag"></i> Product Name <span style="color: #8B2635;">*</span></label>
+                        <input asp-for="Product.Name" class="form-control" style="font-size: 1.25rem; padding: 1rem 1.5rem;" required />
+                        <span asp-validation-for="Product.Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Product.Category" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; display: block; color: var(--text-primary);"><i class="fas fa-tags"></i> Category <span style="color: #8B2635;">*</span></label>
+                        <select asp-for="Product.Category" class="form-control" style="font-size: 1.25rem; padding: 1rem 1.5rem;" required>
+                            <option value="">Select Category</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category" selected="@(category == Model.Product.Category)">@category</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Product.Category" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label asp-for="Product.Description" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; display: block; color: var(--text-primary);"><i class="fas fa-align-left"></i> Description <span style="color: #8B2635;">*</span></label>
+                    <textarea asp-for="Product.Description" class="form-control" style="font-size: 1.25rem; padding: 1rem 1.5rem; min-height: 150px;" rows="6" required></textarea>
+                    <span asp-validation-for="Product.Description" class="text-danger"></span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label asp-for="Product.Quantity" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; display: block; color: var(--text-primary);"><i class="fas fa-layer-group"></i> Quantity <span style="color: #8B2635;">*</span></label>
+                        <input asp-for="Product.Quantity" type="number" min="0" class="form-control" style="font-size: 1.25rem; padding: 1rem 1.5rem;" required />
+                        <span asp-validation-for="Product.Quantity" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Product.Status" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; display: block; color: var(--text-primary);"><i class="fas fa-info-circle"></i> Status <span style="color: #8B2635;">*</span></label>
+                        <select asp-for="Product.Status" class="form-control" style="font-size: 1.25rem; padding: 1rem 1.5rem;" required>
+                            <option value="available">Available</option>
+                            <option value="borrowed">Borrowed</option>
+                            <option value="broken">Broken</option>
+                        </select>
+                        <small style="color: var(--text-secondary); font-size: 1.125rem; margin-top: 0.75rem; display: block;">Set the current status of this item.</small>
+                        <span asp-validation-for="Product.Status" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="alert alert-info" style="font-size: 1.25rem; padding: 1.5rem 2rem; margin-bottom: 2rem;">
+                    <i class="fas fa-info-circle"></i> Product image is automatically assigned based on the selected category.
+                </div>
+
+                <div class="alert alert-info" style="font-size: 1.25rem; padding: 1.5rem 2rem; margin-bottom: 2rem;">
+                    <i class="fas fa-info-circle"></i> <strong>Important:</strong> When you update the product category, name, description, or image, the QR code will be automatically regenerated with the latest information. The QR code will include the updated category image.
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 2rem; gap: 1.5rem;">
+                    <a asp-page="/Admin/Products" class="btn btn-secondary" style="font-size: 1.25rem; padding: 1rem 2rem; flex: 1;">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary" style="font-size: 1.25rem; padding: 1rem 2rem; flex: 1;">
+                        <i class="fas fa-save"></i> Update Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+@await Html.PartialAsync("_ValidationScriptsPartial")
+</body>
+</html>
+

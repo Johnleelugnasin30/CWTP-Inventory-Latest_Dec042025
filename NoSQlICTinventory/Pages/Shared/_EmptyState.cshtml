@@ -1,0 +1,24 @@
+@* Empty State Component *@
+@{
+    string icon = ViewData["EmptyIcon"] as string ?? "fas fa-inbox";
+    string title = ViewData["EmptyTitle"] as string ?? "No data yet";
+    string text = ViewData["EmptyText"] as string ?? "";
+}
+
+<div class="empty-state">
+    <div class="empty-state-icon">
+        <i class="@icon"></i>
+    </div>
+    <div class="empty-state-title">@title</div>
+    @if (!string.IsNullOrEmpty(text))
+    {
+        <div class="empty-state-text">@text</div>
+    }
+    @if (ViewData["EmptyAction"] != null)
+    {
+        <div>
+            @Html.Raw(ViewData["EmptyAction"])
+        </div>
+    }
+</div>
+

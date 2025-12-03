@@ -1,0 +1,105 @@
+/* ============================================
+   ICON COLOR FIX - Ensure all icons are visible
+   ============================================ */
+
+/* All Font Awesome icons should be fully opaque and visible - GLOBAL OVERRIDE */
+* .fas, * .far, * .fal, * .fab, * .fa,
+*[class*="fa-"],
+*[class^="fa-"],
+i[class*="fa-"],
+i[class^="fa-"],
+i.fas, i.far, i.fal, i.fab, i.fa,
+.fas, .far, .fal, .fab, .fa,
+i,
+[class*="fa-"]::before,
+[class^="fa-"]::before,
+i::before {
+    opacity: 1 !important;
+    color: inherit !important;
+}
+
+/* Sidebar icons - white color */
+.sidebar .nav-link i,
+.sidebar .nav-link .fas,
+.sidebar .nav-link .far,
+.sidebar .nav-link .fal,
+.sidebar .nav-link .fab,
+.sidebar .nav-link .fa {
+    color: var(--sidebar-text) !important;
+    opacity: 1 !important;
+}
+
+/* Data card title icons - white */
+.data-card-title i,
+.data-card-title .fas,
+.data-card-title .far,
+.data-card-title .fal,
+.data-card-title .fab,
+.data-card-title .fa {
+    color: white !important;
+    opacity: 1 !important;
+}
+
+/* KPI card icons */
+.kpi-icon i,
+.kpi-icon .fas,
+.kpi-icon .far,
+.kpi-icon .fal,
+.kpi-icon .fab,
+.kpi-icon .fa {
+    opacity: 1 !important;
+}
+
+/* Breadcrumb icons */
+.breadcrumb i,
+.breadcrumb .fas,
+.breadcrumb .far,
+.breadcrumb .fal,
+.breadcrumb .fab,
+.breadcrumb .fa {
+    opacity: 1 !important;
+}
+
+/* Filter button icons */
+.filter-btn i,
+.filter-btn .fas,
+.filter-btn .far,
+.filter-btn .fal,
+.filter-btn .fab,
+.filter-btn .fa {
+    opacity: 1 !important;
+}
+
+/* All other icons - ensure visibility */
+i.fas, i.far, i.fal, i.fab, i.fa,
+i,
+[class*="fa-"],
+[class^="fa-"] {
+    opacity: 1 !important;
+}
+
+/* Override any opacity settings on icons globally */
+.sidebar i,
+.sidebar [class*="fa-"],
+.sidebar [class^="fa-"],
+.nav-link i,
+.nav-link [class*="fa-"],
+.nav-link [class^="fa-"],
+.data-card-title i,
+.data-card-title [class*="fa-"],
+.data-card-title [class^="fa-"],
+.kpi-icon i,
+.kpi-icon [class*="fa-"],
+.kpi-icon [class^="fa-"],
+.breadcrumb i,
+.breadcrumb [class*="fa-"],
+.breadcrumb [class^="fa-"],
+.filter-btn i,
+.filter-btn [class*="fa-"],
+.filter-btn [class^="fa-"],
+.btn i,
+.btn [class*="fa-"],
+.btn [class^="fa-"] {
+    opacity: 1 !important;
+}
+

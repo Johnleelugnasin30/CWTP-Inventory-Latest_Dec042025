@@ -1,0 +1,618 @@
+@page
+@model NoSQlICTinventory.Pages.Admin.StatisticsModel
+@{
+    ViewData["Title"] = "Statistics";
+    Layout = null;
+    var userRole = User.FindFirst("role")?.Value ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics - CWTP Asset Inventory System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/statistics.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/font-consistency.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/icon-color-fix.css" asp-append-version="true" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+</head>
+<body>
+    @if (userRole == "editor")
+    {
+        @await Html.PartialAsync("_EditorSidebar")
+    }
+    else
+    {
+        @await Html.PartialAsync("_AdminSidebar")
+    }
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/Admin/Dashboard"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Statistics</span>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.TotalProducts">@Model.TotalProducts</div>
+                        <div class="kpi-label">Total Products</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-boxes-stacked"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.TotalBorrows">@Model.TotalBorrows</div>
+                        <div class="kpi-label">Total Borrows</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-hand-holding-hand"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.ActiveBorrows">@Model.ActiveBorrows</div>
+                        <div class="kpi-label">Active Borrows</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.PendingRequests">@Model.PendingRequests</div>
+                        <div class="kpi-label">Pending Requests</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Bar Chart - Most Borrowed Products -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-chart-column"></i> Most Borrowed Products
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="filter-controls">
+                        <a href="?Days=7" class="filter-btn @(Model.SelectedDays == 7 ? "active" : "")">
+                            <i class="fas fa-calendar-day"></i> 7 Days
+                        </a>
+                        <a href="?Days=30" class="filter-btn @(Model.SelectedDays == 30 ? "active" : "")">
+                            <i class="fas fa-calendar-week"></i> 30 Days
+                        </a>
+                        <a href="?Days=90" class="filter-btn @(Model.SelectedDays == 90 ? "active" : "")">
+                            <i class="fas fa-calendar"></i> 90 Days
+                        </a>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="borrowChart"></canvas>
+                    </div>
+                    <div class="empty-state" id="borrowEmptyState" style="display: none;">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h2>No Borrow Data Available</h2>
+                        <p>There are no borrow records for the selected period.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donut Chart - Product Status Breakdown -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-chart-pie"></i> Status Breakdown
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="donut-chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    <div class="empty-state" id="statusEmptyState" style="display: none;">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h2>No Status Data</h2>
+                        <p>Product status data is not available.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User System Usage Time -->
+        <div class="data-card">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-user-clock"></i> User System Usage Time
+                </div>
+            </div>
+            <div class="data-card-body">
+                @if (Model.UserUsageTimes.Any())
+                {
+                    <div class="filter-controls">
+                        <span class="filter-btn active" style="cursor: default;">
+                            <i class="fas fa-calendar-days"></i> Past @Model.SelectedDays Days
+                        </span>
+                    </div>
+                    <div class="usage-table-wrapper">
+                        <table class="usage-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-user"></i> User</th>
+                                    <th><i class="fas fa-stopwatch"></i> Usage Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var userUsage in Model.UserUsageTimes.OrderByDescending(u => u.Value))
+                                {
+                                    var hours = (int)userUsage.Value.TotalHours;
+                                    var minutes = userUsage.Value.Minutes;
+                                    var displayTime = hours > 0 ? $"{hours}h {minutes}m" : $"{minutes}m";
+                                    var initials = string.Join("", userUsage.Key.Split(' ').Take(2).Select(s => s.Length > 0 ? s[0].ToString().ToUpper() : ""));
+                                    if (initials.Length == 0) initials = userUsage.Key.Length > 0 ? userUsage.Key[0].ToString().ToUpper() : "?";
+
+                                    <tr>
+                                        <td>
+                                            <div class="user-cell">
+                                                <div class="user-avatar">@initials</div>
+                                                <span>@userUsage.Key</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="usage-badge">
+                                                <i class="fas fa-clock"></i> @displayTime
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <h2>No Usage Data Available</h2>
+                        <p>There is no user activity recorded for the selected period.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ============================================
+        // Animated Counter for KPI Values
+        // ============================================
+        function animateCounters() {
+            const counters = document.querySelectorAll('.kpi-value[data-count]');
+
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-count')) || 0;
+                // Set initial value immediately
+                counter.textContent = target.toLocaleString();
+                
+                // Animate if target > 0
+                if (target > 0) {
+                    const duration = 1500;
+                    const step = target / (duration / 16);
+                    let current = 0;
+
+                    const updateCounter = () => {
+                        current += step;
+                        if (current < target) {
+                            counter.textContent = Math.floor(current).toLocaleString();
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.textContent = target.toLocaleString();
+                        }
+                    };
+
+                    // Start animation when element is visible
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                updateCounter();
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.5 });
+
+                    observer.observe(counter);
+                }
+            });
+        }
+        
+        // Initialize counters and charts on page load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                animateCounters();
+            });
+        } else {
+            animateCounters();
+        }
+        setTimeout(animateCounters, 100);
+        setTimeout(animateCounters, 500);
+
+        // ============================================
+        // Chart.js Configuration - Maroon Theme (CWTP Branding)
+        // ============================================
+        const chartColors = {
+            maroon: 'rgba(139, 38, 53, 0.8)',
+            maroonLight: 'rgba(168, 50, 77, 0.8)',
+            maroonLighter: 'rgba(196, 90, 111, 0.8)',
+            maroonDark: 'rgba(107, 29, 40, 0.8)',
+            maroonDarker: 'rgba(90, 26, 35, 0.8)',
+            maroonAccent: 'rgba(212, 137, 156, 0.8)',
+
+            maroonBorder: 'rgba(139, 38, 53, 1)',
+            maroonLightBorder: 'rgba(168, 50, 77, 1)',
+            maroonLighterBorder: 'rgba(196, 90, 111, 1)',
+            maroonDarkBorder: 'rgba(107, 29, 40, 1)',
+            maroonDarkerBorder: 'rgba(90, 26, 35, 1)',
+            maroonAccentBorder: 'rgba(212, 137, 156, 1)'
+        };
+
+        // Gradient for bar chart
+        function createGradient(ctx, colorStart, colorEnd) {
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, colorStart);
+            gradient.addColorStop(1, colorEnd);
+            return gradient;
+        }
+
+        // Always try to render borrow chart
+        const borrowCtxEl = document.getElementById('borrowChart');
+        const borrowEmptyState = document.getElementById('borrowEmptyState');
+        if (borrowCtxEl) {
+            @if (Model.ProductBorrowCounts.Any())
+            {
+                <text>
+                if (borrowEmptyState) borrowEmptyState.style.display = 'none';
+                // Bar Chart - Most Borrowed Products (Maroon Theme)
+                const borrowCtx = borrowCtxEl.getContext('2d');
+                const borrowGradient = createGradient(borrowCtx, 'rgba(139, 38, 53, 0.9)', 'rgba(168, 50, 77, 0.6)');
+
+                const borrowChart = new Chart(borrowCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProductBorrowCounts.Keys)),
+                        datasets: [{
+                            label: 'Times Borrowed',
+                            data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProductBorrowCounts.Values)),
+                            backgroundColor: borrowGradient,
+                            borderColor: chartColors.maroonBorder,
+                            borderWidth: 2,
+                            borderRadius: 10,
+                            borderSkipped: false,
+                            hoverBackgroundColor: chartColors.maroon,
+                            hoverBorderColor: chartColors.maroonBorder,
+                            hoverBorderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            duration: 1500,
+                            easing: 'easeOutQuart',
+                            delay: function(context) {
+                                return context.dataIndex * 100;
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                                titleColor: '#fff',
+                                bodyColor: '#e2e8f0',
+                                padding: 14,
+                                cornerRadius: 12,
+                                displayColors: false,
+                                titleFont: {
+                                    family: 'Inter',
+                                    size: 14,
+                                    weight: '700'
+                                },
+                                bodyFont: {
+                                    family: 'Inter',
+                                    size: 13
+                                },
+                                callbacks: {
+                                    title: function(tooltipItems) {
+                                        return tooltipItems[0].label;
+                                    },
+                                    label: function(context) {
+                                        return `Borrowed ${context.raw} time${context.raw !== 1 ? 's' : ''}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1,
+                                    font: {
+                                        family: 'Inter',
+                                        size: 12,
+                                        weight: '500'
+                                    },
+                                    color: '#64748b'
+                                },
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.15)',
+                                    drawBorder: false
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        family: 'Inter',
+                                        size: 11,
+                                        weight: '500'
+                                    },
+                                    color: '#64748b',
+                                    maxRotation: 45,
+                                    minRotation: 45
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+                </text>
+            }
+            else
+            {
+                <text>
+                // Show empty state, hide chart
+                const borrowContainer = borrowCtxEl.closest('.chart-container');
+                if (borrowContainer) borrowContainer.style.display = 'none';
+                if (borrowEmptyState) borrowEmptyState.style.display = 'block';
+                </text>
+            }
+        }
+
+        // Always try to render status chart
+        const statusCtxEl = document.getElementById('statusChart');
+        const statusEmptyState = document.getElementById('statusEmptyState');
+        if (statusCtxEl) {
+            @if (Model.StatusBreakdown.Any())
+            {
+                <text>
+                if (statusEmptyState) statusEmptyState.style.display = 'none';
+                // Donut Chart - Product Status Breakdown (Maroon Theme)
+                const statusCtx = statusCtxEl.getContext('2d');
+
+                const statusColorMap = {
+                    'available': chartColors.maroonLight,
+                    'borrowed': chartColors.maroon,
+                    'broken': chartColors.maroonDark,
+                    'maintenance': chartColors.maroonLighter,
+                    'out of stock': chartColors.maroonDarker
+                };
+
+                const statusBorderMap = {
+                    'available': chartColors.maroonLightBorder,
+                    'borrowed': chartColors.maroonBorder,
+                    'broken': chartColors.maroonDarkBorder,
+                    'maintenance': chartColors.maroonLighterBorder,
+                    'out of stock': chartColors.maroonDarkerBorder
+                };
+
+                const statusLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusBreakdown.Keys));
+                const statusValues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusBreakdown.Values));
+
+                const statusColors = statusLabels.map((key, i) => {
+                    const keyLower = key.toLowerCase();
+                    if (statusColorMap[keyLower]) return statusColorMap[keyLower];
+                    // Cycle through maroon variations if status not in map
+                    const maroonVariations = [chartColors.maroon, chartColors.maroonLight, chartColors.maroonLighter, chartColors.maroonDark, chartColors.maroonDarker];
+                    return maroonVariations[i % maroonVariations.length];
+                });
+                const statusBorders = statusLabels.map((key, i) => {
+                    const keyLower = key.toLowerCase();
+                    if (statusBorderMap[keyLower]) return statusBorderMap[keyLower];
+                    // Cycle through maroon variations if status not in map
+                    const maroonVariations = [chartColors.maroonBorder, chartColors.maroonLightBorder, chartColors.maroonLighterBorder, chartColors.maroonDarkBorder, chartColors.maroonDarkerBorder];
+                    return maroonVariations[i % maroonVariations.length];
+                });
+
+                // Capitalize labels
+                const formattedLabels = statusLabels.map(label =>
+                    label.charAt(0).toUpperCase() + label.slice(1)
+                );
+
+                const statusChart = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: formattedLabels,
+                        datasets: [{
+                            data: statusValues,
+                            backgroundColor: statusColors,
+                            borderColor: '#ffffff',
+                            borderWidth: 4,
+                            hoverOffset: 15,
+                            hoverBorderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        animation: {
+                            animateRotate: true,
+                            animateScale: true,
+                            duration: 1500,
+                            easing: 'easeOutQuart'
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        family: 'Inter',
+                                        size: 12,
+                                        weight: '600'
+                                    },
+                                    color: '#64748b',
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                                titleColor: '#fff',
+                                bodyColor: '#e2e8f0',
+                                padding: 14,
+                                cornerRadius: 12,
+                                titleFont: {
+                                    family: 'Inter',
+                                    size: 14,
+                                    weight: '700'
+                                },
+                                bodyFont: {
+                                    family: 'Inter',
+                                    size: 13
+                                },
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((context.raw / total) * 100).toFixed(1);
+                                        return `${context.label}: ${context.raw} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                </text>
+            }
+            else
+            {
+                <text>
+                // Show empty state, hide chart
+                const statusContainer = statusCtxEl.closest('.donut-chart-container');
+                if (statusContainer) statusContainer.style.display = 'none';
+                if (statusEmptyState) statusEmptyState.style.display = 'block';
+                </text>
+            }
+        }
+
+        // ============================================
+        // Dark Mode Support
+        // ============================================
+        function toggleDarkMode() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', body.classList.contains('dark-mode') ? 'enabled' : 'disabled');
+
+            // Update chart colors for dark mode
+            updateChartsForTheme();
+        }
+
+        function updateChartsForTheme() {
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#e2e8f0' : '#64748b';
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.15)';
+
+            // Update charts if they exist
+            Chart.helpers.each(Chart.instances, function(chart) {
+                if (chart.config.type === 'bar') {
+                    chart.options.scales.x.ticks.color = textColor;
+                    chart.options.scales.y.ticks.color = textColor;
+                    chart.options.scales.y.grid.color = gridColor;
+                }
+                if (chart.config.type === 'doughnut') {
+                    chart.options.plugins.legend.labels.color = textColor;
+                }
+                chart.update();
+            });
+        }
+
+        // ============================================
+        // Initialize on Page Load
+        // ============================================
+        // Initialize immediately if DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                // Check dark mode preference
+                if (localStorage.getItem('darkMode') === 'enabled') {
+                    document.body.classList.add('dark-mode');
+                }
+
+                // Start counter animations
+                animateCounters();
+
+                // Update charts for current theme
+                setTimeout(updateChartsForTheme, 100);
+            });
+        } else {
+            // DOM already loaded, run immediately
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+            }
+            animateCounters();
+            setTimeout(updateChartsForTheme, 100);
+        }
+        
+        // Also run after a short delay to ensure everything is rendered
+        setTimeout(function() {
+            animateCounters();
+            updateChartsForTheme();
+        }, 500);
+
+        // Handle window resize for chart responsiveness
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(function() {
+                Chart.helpers.each(Chart.instances, function(chart) {
+                    chart.resize();
+                });
+            }, 250);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1221 @@
+/* ============================================
+   COMPREHENSIVE MOBILE RESPONSIVE STYLES
+   Preserves desktop design while ensuring mobile usability
+   ============================================ */
+
+/* ============================================
+   A. LANDING PAGE RESPONSIVE
+   ============================================ */
+
+/* Mobile: max-width 768px */
+@media (max-width: 768px) {
+    /* Landing Page Hero Section */
+    .hero-section {
+        padding: 5rem 1rem 3rem !important;
+        min-height: auto !important;
+        text-align: center;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
+    }
+
+    .hero-content {
+        max-width: 100%;
+        padding: 0 0.5rem;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .hero-badge {
+        flex-direction: row;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+        font-size: 1.75rem !important;
+        line-height: 1.3 !important;
+        margin-bottom: 1rem !important;
+        word-break: break-word;
+        padding: 0 !important;
+    }
+
+    .hero-description {
+        font-size: 0.95rem !important;
+        padding: 0 !important;
+        line-height: 1.6;
+        max-width: 100%;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 0.75rem;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .hero-btn {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        font-size: 0.95rem;
+    }
+
+    /* Goals Section */
+    .goals-section,
+    .developers-section {
+        padding: 3rem 1rem !important;
+    }
+
+    .goals-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem !important;
+    }
+
+    .goal-card {
+        padding: 1.5rem !important;
+        width: 100%;
+    }
+
+    /* Navigation - Mobile Hamburger Menu - Clean compact header */
+    .landing-nav {
+        padding: 0.75rem 1rem !important;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
+    }
+
+    .landing-nav .container {
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+    }
+
+    .nav-left {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .nav-left .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .nav-left .brand span {
+        font-size: 0.9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 150px;
+    }
+
+    .logo-container {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+    }
+    
+    /* Compact nav items (theme + sign in) - always visible */
+    .nav-compact {
+        display: flex !important;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+    
+    .nav-compact .theme-toggle-icon-btn {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        min-height: 38px !important;
+        flex-shrink: 0;
+    }
+    
+    .nav-compact .btn {
+        padding: 0.5rem 0.875rem !important;
+        font-size: 0.8rem !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    
+    .nav-compact .btn-text {
+        display: inline;
+    }
+    
+    /* Hide hamburger on very small screens if nav-compact fits */
+    @media (max-width: 400px) {
+        .nav-left .brand span {
+            display: none;
+        }
+        
+        .nav-compact .btn-text {
+            display: none;
+        }
+        
+        .nav-compact .btn i {
+            margin: 0;
+        }
+    }
+
+    /* Mobile menu toggle button - compact, right side */
+    .mobile-menu-toggle {
+        display: flex !important;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        font-size: 1.25rem;
+        z-index: 1001;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+
+    .mobile-menu-toggle:hover,
+    .mobile-menu-toggle:active {
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Compact nav: Show theme toggle and sign in inline in header */
+    .landing-nav .nav-compact {
+        display: flex !important;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+    
+    .landing-nav .nav-compact .theme-toggle-icon-btn {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        min-height: 40px !important;
+    }
+    
+    .landing-nav .nav-compact .btn {
+        padding: 0.6rem 1rem !important;
+        font-size: 0.875rem !important;
+        white-space: nowrap;
+    }
+    
+    .landing-nav .nav-compact .btn-text {
+        display: inline;
+    }
+    
+    /* Hide nav-links by default, show when hamburger clicked */
+    .landing-nav .nav-links {
+        display: none !important;
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        flex-direction: column;
+        padding: 1.5rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        transform: translateY(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 999;
+        max-height: calc(100vh - 70px);
+        overflow-y: auto;
+        gap: 0;
+    }
+    
+    .landing-nav .nav-links.active {
+        display: flex !important;
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+    }
+
+    html[data-theme="dark"] .nav-links,
+    html.theme-dark .nav-links {
+        background: rgba(15, 23, 42, 0.98);
+    }
+
+    .landing-nav .nav-links.active {
+        display: flex !important;
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .nav-links a {
+        padding: 1rem 1.25rem;
+        width: 100%;
+        text-align: left;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        font-size: 1rem;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    html[data-theme="dark"] .nav-links a,
+    html.theme-dark .nav-links a {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+        color: #e5e7eb;
+    }
+
+    .nav-links .btn {
+        width: 100%;
+        justify-content: center;
+        margin: 0.5rem 0 0 0;
+        padding: 0.875rem 1.5rem;
+    }
+
+    /* Theme toggle in mobile nav */
+    .nav-links .theme-toggle-icon-btn {
+        width: 100%;
+        height: 48px;
+        border-radius: 8px;
+        margin: 0.5rem 0;
+        justify-content: center;
+    }
+}
+
+/* Tablet: 769px - 1024px */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .hero-section {
+        padding: 6rem 2rem 4rem;
+    }
+
+    .hero-title {
+        font-size: 2.25rem;
+    }
+
+    .goals-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+/* ============================================
+   B. SIDEBAR RESPONSIVE (Admin/User/Editor)
+   ============================================ */
+
+/* Mobile: Sidebar as slide-in drawer */
+@media (max-width: 768px) {
+    /* Override desktop sidebar positioning */
+    .sidebar {
+        position: fixed !important;
+        left: -100% !important;
+        top: 0 !important;
+        width: 80% !important;
+        max-width: 320px !important;
+        height: 100vh !important;
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        z-index: 10000 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        box-shadow: 4px 0 25px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .sidebar.open {
+        left: 0 !important;
+    }
+
+    /* Sidebar overlay backdrop - covers entire screen when sidebar is open */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw !important;
+        height: 100vh !important;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+        opacity: 1;
+        pointer-events: auto;
+    }
+    
+    /* Prevent body scroll when sidebar is open */
+    body.sidebar-open {
+        overflow: hidden !important;
+        position: fixed !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    /* Sidebar toggle button - top left */
+    .sidebar-toggle {
+        display: flex !important;
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        min-height: 48px;
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 12px;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 10001;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        color: var(--text-primary, #1e293b);
+        transition: all 0.2s ease;
+    }
+
+    .sidebar-toggle:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar-toggle:active {
+        transform: scale(0.95);
+    }
+
+    html[data-theme="dark"] .sidebar-toggle,
+    html.theme-dark .sidebar-toggle {
+        background: var(--bg-secondary, #1e293b);
+        border-color: var(--border-color, #334155);
+        color: #e5e7eb;
+    }
+
+    /* Main content - full width on mobile, no sidebar margin */
+    .main-content {
+        margin-left: 0 !important;
+        padding: 1rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        position: relative !important;
+    }
+    
+    /* Ensure body and html don't have width restrictions but don't break layout */
+    body {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+        position: relative !important;
+    }
+    
+    html {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+    }
+    
+    /* Ensure containers don't overflow */
+    .container:not(.landing-nav .container) {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Breadcrumb mobile */
+    .breadcrumb {
+        font-size: 0.875rem;
+        padding: 0.5rem 0;
+        margin-bottom: 1rem;
+    }
+    
+    /* Products page specific fixes */
+    .kpi-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+    }
+    
+    .data-card {
+        width: 100% !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    .table-wrapper {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .data-table {
+        min-width: 600px;
+        font-size: 0.875rem;
+    }
+    
+    /* Statistics page charts */
+    .charts-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem !important;
+    }
+    
+    .chart-container,
+    .donut-chart-container {
+        width: 100% !important;
+        min-height: 250px !important;
+        max-height: 400px !important;
+    }
+    
+    /* Inventory page specific fixes */
+    .filter-bar {
+        flex-direction: column !important;
+        gap: 0.75rem !important;
+    }
+    
+    .filter-bar input,
+    .filter-bar select,
+    .filter-bar button {
+        width: 100% !important;
+        min-width: 100% !important;
+    }
+    
+    .filter-form {
+        flex-direction: column !important;
+        gap: 1rem !important;
+    }
+    
+    .filter-form > div {
+        width: 100% !important;
+        min-width: 100% !important;
+    }
+    
+    .filter-form button {
+        width: 100% !important;
+    }
+}
+
+/* Tablet: Sidebar visible but narrower */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .sidebar {
+        width: 240px !important;
+    }
+
+    .main-content {
+        margin-left: 240px !important;
+    }
+}
+
+/* Desktop: Keep current sidebar */
+@media (min-width: 1025px) {
+    .sidebar-toggle {
+        display: none !important;
+    }
+
+    .sidebar-overlay {
+        display: none !important;
+    }
+}
+
+/* ============================================
+   C. ADMIN DASHBOARD RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* KPI Cards - Stack vertically */
+    .kpi-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+    }
+
+    .kpi-card {
+        padding: 1.25rem !important;
+        width: 100%;
+    }
+
+    /* Charts Grid - Stack vertically */
+    .charts-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem !important;
+    }
+
+    /* Data Cards - Full width */
+    .data-card {
+        width: 100%;
+        margin-bottom: 1.5rem;
+    }
+
+    .data-card-header {
+        padding: 1rem 1.25rem !important;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .data-card-title {
+        font-size: 1.1rem !important;
+    }
+
+    .data-card-body {
+        padding: 1.25rem !important;
+    }
+
+    /* Chart containers - Responsive */
+    .chart-container,
+    .donut-chart-container {
+        width: 100% !important;
+        min-height: 250px !important;
+        max-height: 400px;
+    }
+
+    /* User System Usage Time table */
+    .usage-table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .usage-table {
+        min-width: 300px;
+        font-size: 0.875rem;
+    }
+
+    /* Quick Actions - Stack buttons */
+    .quick-actions-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+
+    .quick-actions-grid .btn {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        font-size: 0.95rem;
+    }
+
+    /* Recent Activity - Stack items */
+    .recent-activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+
+/* Tablet: 2 columns for KPI cards */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 1rem;
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ============================================
+   D. TABLES RESPONSIVE (All Admin Pages)
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Table wrapper - Horizontal scroll, but page itself doesn't scroll */
+    .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        position: relative;
+    }
+    
+    /* Add subtle scrollbar indicator */
+    .table-wrapper::-webkit-scrollbar {
+        height: 6px;
+    }
+    
+    .table-wrapper::-webkit-scrollbar-track {
+        background: var(--bg-secondary, #f1f5f9);
+        border-radius: 3px;
+    }
+    
+    .table-wrapper::-webkit-scrollbar-thumb {
+        background: var(--cwtp-maroon-light, #a8324d);
+        border-radius: 3px;
+    }
+
+    .data-table {
+        min-width: 600px;
+        font-size: 0.875rem;
+        width: 100%;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 0.75rem 0.5rem;
+        white-space: nowrap;
+    }
+
+    .data-table th:first-child,
+    .data-table td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--bg-card, #ffffff);
+        z-index: 10;
+        box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+    }
+
+    html[data-theme="dark"] .data-table th:first-child,
+    html.theme-dark .data-table th:first-child,
+    html[data-theme="dark"] .data-table td:first-child,
+    html.theme-dark .data-table td:first-child {
+        background: var(--bg-card, #1e293b);
+    }
+
+    /* Status chips in tables */
+    .status-chip {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+        white-space: nowrap;
+    }
+
+    /* Action buttons in tables - Stack on mobile */
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 120px;
+    }
+
+    .action-buttons .btn {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    /* Filter forms - Stack inputs */
+    .filter-form {
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+    }
+
+    .filter-form > div {
+        width: 100%;
+        min-width: auto !important;
+    }
+
+    .filter-form input,
+    .filter-form select {
+        width: 100%;
+    }
+}
+
+/* ============================================
+   E. USER PRODUCTS & BORROW MODAL RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Product cards - 1 per row */
+    .product-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+    }
+
+    .product-card {
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+    /* Category modal - Full width on mobile */
+    .category-modal-content {
+        width: 95% !important;
+        max-width: 95% !important;
+        margin: 2% auto !important;
+        padding: 1.5rem !important;
+        max-height: 95vh;
+        overflow-y: auto;
+    }
+
+    .modal-product-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .modal-product-card {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Borrow modal - Full width, centered, scrollable */
+    #borrowModal,
+    .category-modal {
+        padding: 0.5rem !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10000;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+    }
+    
+    #borrowModal .category-modal-content,
+    .category-modal-content {
+        width: 95% !important;
+        max-width: 95% !important;
+        margin: 0 auto !important;
+        padding: 1.5rem !important;
+        max-height: 95vh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        position: relative !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Date inputs - Full width with proper icon spacing, hide native icon */
+    .date-input-wrapper {
+        width: 100%;
+        position: relative;
+        box-sizing: border-box;
+    }
+
+    .date-input {
+        width: 100% !important;
+        padding-right: 3rem !important;
+        font-size: 1rem;
+        box-sizing: border-box !important;
+    }
+    
+    /* Hide native browser calendar icon completely */
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        display: none !important;
+        opacity: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+        position: absolute !important;
+        pointer-events: none !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+    }
+    
+    input[type="datetime-local"]::-webkit-inner-spin-button {
+        display: none !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+    }
+    
+    input[type="datetime-local"]::-webkit-clear-button {
+        display: none !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+    }
+    
+    /* Firefox */
+    input[type="datetime-local"] {
+        -moz-appearance: textfield;
+    }
+
+    .date-input-icons {
+        position: absolute;
+        right: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        pointer-events: none;
+        z-index: 5;
+    }
+    
+    .date-input-icons .date-icon-btn {
+        pointer-events: auto;
+    }
+
+    .date-icon-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        color: var(--text-primary, #1e293b);
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background 0.2s ease;
+        padding: 0;
+    }
+    
+    .date-icon-btn:hover,
+    .date-icon-btn:focus {
+        background: rgba(0, 0, 0, 0.05);
+        outline: none;
+    }
+    
+    html[data-theme="dark"] .date-icon-btn,
+    html.theme-dark .date-icon-btn {
+        color: #e5e7eb;
+    }
+    
+    html[data-theme="dark"] .date-icon-btn:hover,
+    html.theme-dark .date-icon-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    /* Remove any clear buttons */
+    .date-clear-btn {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* Form inputs - Full width */
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem;
+        font-size: 1rem;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    /* Buttons - Full width on mobile */
+    .btn {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+        min-height: 48px;
+        justify-content: center;
+    }
+
+    /* Borrow info box */
+    .borrow-info-box {
+        padding: 1rem 1.25rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* Tablet: 2 product cards per row */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+/* ============================================
+   F. MODALS RESPONSIVE (All Modals)
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* All modals - Full width on mobile */
+    .modal {
+        padding: 0.5rem;
+    }
+
+    .modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        padding: 1.5rem !important;
+        max-height: 95vh;
+        overflow-y: auto;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .modal-header,
+    .category-modal-header {
+        padding: 1.25rem 1.5rem !important;
+        font-size: 1.25rem;
+    }
+
+    .modal-body,
+    .category-modal-body {
+        padding: 1.5rem !important;
+    }
+
+    /* Form labels - Stack above inputs */
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    /* Form groups - Full width */
+    .form-group {
+        width: 100%;
+        margin-bottom: 1.25rem;
+    }
+
+    /* Modal actions - Stack buttons */
+    .modal-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .modal-actions .btn {
+        width: 100%;
+        margin: 0;
+    }
+
+    /* Close button - Larger touch target */
+    .modal-close,
+    .category-modal-close {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 1.5rem;
+    }
+}
+
+/* ============================================
+   G. MY BORROWS & QR CODE AREAS RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Borrow cards - Full width */
+    .borrow-card,
+    .my-borrow-card {
+        width: 100%;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    /* QR code container - Centered, responsive */
+    .qr-code-container {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .qr-code-image {
+        max-width: 200px;
+        width: 100%;
+        height: auto;
+    }
+
+    /* QR buttons - Stack vertically */
+    .qr-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .qr-actions .btn {
+        width: 100%;
+    }
+}
+
+/* ============================================
+   H. LOGIN & REGISTRATION RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+    .login-container {
+        flex-direction: column;
+        min-height: 100vh;
+        padding: 0;
+    }
+
+    .login-branding {
+        width: 100%;
+        padding: 2rem 1rem;
+        min-height: auto;
+    }
+
+    .login-form-container {
+        width: 100%;
+        padding: 2rem 1rem;
+    }
+
+    .form-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .form-header .theme-toggle-icon-btn {
+        align-self: flex-end;
+    }
+}
+
+/* ============================================
+   I. GENERAL MOBILE FIXES
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Prevent horizontal scroll */
+    html, body {
+        overflow-x: hidden;
+        max-width: 100vw;
+        position: relative;
+    }
+
+    /* Container padding */
+    .container {
+        padding: 0 1rem;
+        max-width: 100%;
+    }
+
+    /* Text wrapping */
+    h1, h2, h3, h4, h5, h6 {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+
+    p, span, div, a {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    /* Touch-friendly buttons */
+    button, .btn, a.btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.75rem 1.25rem;
+    }
+
+    /* Icons - Proper sizing */
+    .fa, .fas, .far, .fal, .fab {
+        font-size: inherit !important;
+    }
+
+    /* Theme toggle - Always visible and tappable */
+    .theme-toggle-icon-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 1.1rem;
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    /* Badges and chips */
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.7rem;
+        white-space: nowrap;
+    }
+
+    /* Empty states */
+    .empty-state {
+        padding: 2rem 1rem;
+        text-align: center;
+    }
+
+    /* Section padding */
+    .section {
+        padding: 2rem 1rem;
+    }
+}
+
+/* Very small screens: 480px and below */
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 1.5rem !important;
+    }
+
+    .data-card-header {
+        padding: 0.75rem 1rem !important;
+        font-size: 0.95rem;
+    }
+
+    .data-card-body {
+        padding: 1rem !important;
+    }
+
+    .kpi-card {
+        padding: 1rem !important;
+    }
+
+    .btn {
+        font-size: 0.9rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .modal-content {
+        padding: 1.25rem !important;
+    }
+}
+
+/* Landscape mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+    .hero-section {
+        padding: 4rem 1rem 2rem;
+        min-height: auto;
+    }
+
+    .sidebar {
+        height: 100vh;
+        overflow-y: auto;
+    }
+
+    .modal-content {
+        max-height: 90vh;
+    }
+}
+
+/* Hide mobile-specific elements on desktop */
+@media (min-width: 769px) {
+    .mobile-menu-toggle {
+        display: none !important;
+    }
+
+    .sidebar-toggle {
+        display: none !important;
+    }
+
+    .sidebar-overlay {
+        display: none !important;
+    }
+
+    .nav-links {
+        display: flex !important;
+        position: static !important;
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        flex-direction: row !important;
+    }
+}

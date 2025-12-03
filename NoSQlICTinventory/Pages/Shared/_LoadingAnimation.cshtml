@@ -1,0 +1,101 @@
+<div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="loading-container">
+        <div class="loading-spinner"></div>
+    </div>
+</div>
+
+<style>
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.1s ease-out;
+    }
+
+    .loading-container {
+        text-align: center;
+    }
+
+    .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(255, 255, 255, 0.2);
+        border-top-color: #2D7A4F;
+        border-radius: 50%;
+        animation: spin 0.5s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<script>
+    let loadingTimeout;
+    const LOADING_MIN_TIME = 100; // Minimum time to show loading (100ms)
+    const MAX_LOADING_TIME = 5000; // Maximum time before auto-hide (5 seconds)
+
+    // Show loading overlay
+    function showLoading() {
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) {
+            overlay.style.display = 'flex';
+            overlay.style.opacity = '1';
+            
+            // Auto-hide after max time to prevent stuck loading
+            clearTimeout(loadingTimeout);
+            loadingTimeout = setTimeout(() => {
+                hideLoading();
+            }, MAX_LOADING_TIME);
+        }
+    }
+
+    // Hide loading overlay
+    function hideLoading() {
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) {
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 100);
+        }
+        clearTimeout(loadingTimeout);
+    }
+
+    // Show loading on form submissions only
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', function() {
+                showLoading();
+            });
+        });
+    });
+
+    // Hide loading when DOM is ready (faster than waiting for all resources)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(hideLoading, LOADING_MIN_TIME);
+        });
+    } else {
+        setTimeout(hideLoading, LOADING_MIN_TIME);
+    }
+
+    // Also hide on page load as backup
+    window.addEventListener('load', function() {
+        hideLoading();
+    });
+</script>
+

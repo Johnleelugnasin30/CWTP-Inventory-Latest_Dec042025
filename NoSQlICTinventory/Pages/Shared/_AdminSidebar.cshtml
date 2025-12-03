@@ -1,0 +1,210 @@
+@using NoSQlICTinventory.Services
+@using NoSQlICTinventory.Models
+@inject UserService UserService
+@inject ServiceModeOptions ServiceMode
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var userEmail = User.Identity?.Name ?? "";
+    var userRole = User.FindFirst("role")?.Value ?? "";
+    var currentUser = await UserService.GetByEmailAsync(userEmail);
+    var displayName = currentUser?.Nickname ?? currentUser?.Email ?? userEmail;
+    var profilePicture = currentUser?.ProfilePictureUrl ?? "";
+    var isSuperAdmin = string.Equals(userEmail, "admin", StringComparison.OrdinalIgnoreCase) || 
+                      (string.Equals(userRole, "admin", StringComparison.OrdinalIgnoreCase) && currentUser != null);
+    var modeBadge = ServiceMode.UseMockData ? "MOCK" : "CLOUD";
+    var modeColor = ServiceMode.UseMockData ? "#f59e0b" : "#10b981";
+}
+<link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="~/css/admin-sidebar.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/sidebar-fix.css" asp-append-version="true" />
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div style="display: flex; align-items: center; gap: 0.85rem; min-height: 50px;">
+            @if (isSuperAdmin)
+            {
+                <div style="width: 42px; height: 42px; border-radius: 999px; background: linear-gradient(135deg, #A8324D, #C45A6F); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(139, 38, 53, 0.4);">
+                    <i class="fas fa-user-shield" style="color: #ffffff; font-size: 1.4rem;"></i>
+                </div>
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; color: #e5f0ff; font-weight: 700;">
+                    Admin User
+                </span>
+            }
+            else
+            {
+                @if (!string.IsNullOrEmpty(profilePicture))
+                {
+                    <img src="@profilePicture" alt="@displayName" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(148, 163, 184, 0.6); flex-shrink: 0;" />
+                }
+                else if (!string.IsNullOrEmpty(displayName) && displayName.Length > 0)
+                {
+                    <div style="width: 40px; height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; flex-shrink: 0; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3);">
+                        @displayName.Substring(0, 1).ToUpper()
+                    </div>
+                }
+                else
+                {
+                    <div style="width: 40px; height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; flex-shrink: 0;">
+                        <i class="fas fa-user" style="color: #ffffff;"></i>
+                    </div>
+                }
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; color: #ffffff; font-weight: 600;">
+                    @(string.IsNullOrEmpty(displayName) ? "Admin" : displayName)
+                </span>
+            }
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-group">
+            <div class="nav-group-title">Main</div>
+            <div class="nav-item">
+                <a asp-page="/Admin/Dashboard" class="nav-link @(currentPage == "/Admin/Dashboard" ? "active" : "")">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="nav-group">
+            <div class="nav-group-title">Management</div>
+            @if (isSuperAdmin)
+            {
+                <div class="nav-item">
+                    <a asp-page="/Admin/Products" class="nav-link @(currentPage == "/Admin/Products" ? "active" : "")">
+                        <i class="fas fa-boxes"></i>
+                        <span>Product Status</span>
+                    </a>
+                </div>
+            }
+            <div class="nav-item">
+                <a asp-page="/Admin/Inventory" class="nav-link @(currentPage == "/Admin/Inventory" ? "active" : "")">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Inventory</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a asp-page="/Admin/Products/Create" class="nav-link @(currentPage == "/Admin/Products/Create" ? "active" : "")">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Add Product</span>
+                </a>
+            </div>
+            @if (isSuperAdmin)
+            {
+                <div class="nav-item">
+                    <a asp-page="/Admin/Categories" class="nav-link @(currentPage == "/Admin/Categories" ? "active" : "")">
+                        <i class="fas fa-tags"></i>
+                        <span>Categories</span>
+                    </a>
+                </div>
+            }
+            <div class="nav-item">
+                <a href="#user-management-section" class="nav-link scroll-link" onclick="if(window.location.pathname === '/Admin/Dashboard') { document.getElementById('user-management-section').scrollIntoView({behavior: 'smooth'}); return false; } else { window.location.href='/Admin/Dashboard#user-management-section'; return false; }">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a asp-page="/Admin/BorrowRequests" class="nav-link @(currentPage == "/Admin/BorrowRequests" ? "active" : "")">
+                    <i class="fas fa-hand-holding"></i>
+                    <span>Borrow and Return Requests</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a asp-page="/Admin/LoginHistory" class="nav-link @(currentPage == "/Admin/LoginHistory" ? "active" : "")">
+                    <i class="fas fa-history"></i>
+                    <span>Login History</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a asp-page="/Admin/Statistics" class="nav-link @(currentPage == "/Admin/Statistics" ? "active" : "")">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Statistics</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a asp-page="/Admin/RecycleBin" class="nav-link @(currentPage == "/Admin/RecycleBin" ? "active" : "")">
+                    <i class="fas fa-trash-alt"></i>
+                    <span>Recycle Bin</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="nav-group">
+            <div class="nav-group-title">System</div>
+            <div class="nav-item">
+                <a asp-page="/Admin/FirebaseTest" class="nav-link @(currentPage == "/Admin/FirebaseTest" ? "active" : "")">
+                    <i class="fas fa-database"></i>
+                    <span>Firebase Test</span>
+                </a>
+            </div>
+        </div>
+        
+        
+        <div class="nav-group">
+            <div class="nav-group-title">Account</div>
+            <div class="nav-item">
+                <a asp-page="/Account/Logout" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    <div style="padding: 0.75rem 1rem 1rem; border-top: 1px solid rgba(148,163,184,0.35); margin-top: auto; display: flex; align-items: flex-start; gap: 0.75rem;">
+        <button id="sidebarThemeToggle" type="button" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.15); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #ffffff; flex-shrink: 0;">
+            <i class="fas fa-moon"></i>
+        </button>
+        <div style="flex: 1; text-align: left; color: rgba(255, 255, 255, 0.9); font-size: 0.7rem; line-height: 1.4;">
+            <p id="bibleVerse" style="margin: 0 0 0.25rem;"></p>
+            <p id="verseReference" style="margin: 0; font-weight: 600;"></p>
+        </div>
+    </div>
+</aside>
+
+<script>
+    const bibleVerses = [
+        { text: "For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.", reference: "Jeremiah 29:11" },
+        { text: "Trust in the Lord with all your heart and lean not on your own understanding.", reference: "Proverbs 3:5" },
+        { text: "I can do all this through him who gives me strength.", reference: "Philippians 4:13" }
+    ];
+
+    function displayBibleVerse() {
+        const randomVerse = bibleVerses[Math.floor(Math.random() * bibleVerses.length)];
+        const verseElement = document.getElementById('bibleVerse');
+        const referenceElement = document.getElementById('verseReference');
+        if (verseElement && referenceElement) {
+            verseElement.textContent = '"' + randomVerse.text + '"';
+            referenceElement.textContent = randomVerse.reference;
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', displayBibleVerse);
+    } else {
+        displayBibleVerse();
+    }
+
+    (function () {
+        const toggle = document.getElementById('sidebarThemeToggle');
+        if (!toggle) return;
+        const icon = toggle.querySelector('i');
+
+        function applyTheme(isDark) {
+            document.body.classList.toggle('dark-mode', isDark);
+            if (icon) {
+                icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        const saved = localStorage.getItem('darkMode') === 'enabled';
+        applyTheme(saved);
+
+        toggle.addEventListener('click', function () {
+            const isDark = !document.body.classList.contains('dark-mode');
+            applyTheme(isDark);
+            localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+        });
+    })();
+</script>

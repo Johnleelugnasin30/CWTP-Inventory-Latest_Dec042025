@@ -1,0 +1,259 @@
+/* UI Refinement Overrides - Applied after existing styles */
+/* Reduces spacing by 10-20% and unifies components */
+
+/* CRITICAL: Preserve white text in sidebar and headers - MUST override any token colors */
+.sidebar {
+    color: #e5f0ff !important;
+}
+
+.sidebar *,
+.sidebar span,
+.sidebar a,
+.sidebar div,
+.sidebar p,
+.sidebar h1,
+.sidebar h2,
+.sidebar h3,
+.sidebar h4,
+.sidebar h5,
+.sidebar h6 {
+    color: #e5f0ff !important;
+}
+
+.sidebar .nav-link,
+.sidebar .nav-link span,
+.sidebar .nav-link i,
+.sidebar .nav-group-title,
+.sidebar-header,
+.sidebar-header *,
+.sidebar-header span {
+    color: #e5f0ff !important;
+}
+
+/* Ensure section headers have white text */
+.section-header,
+.section-header *,
+.section-header span,
+.section-header i,
+.data-card-header,
+.data-card-header *,
+.data-card-header span,
+.data-card-header i,
+.data-card-title,
+.data-card-title * {
+    color: white !important;
+}
+
+/* Prevent tokens from affecting sidebar */
+.sidebar {
+    --text: #e5f0ff !important;
+    --ink: #e5f0ff !important;
+    --text-secondary: #9fb3d6 !important;
+    --muted: #6b7280 !important;
+}
+
+/* Reduce welcome banner height by 30-35% */
+.welcome-banner {
+    padding: 1rem 1.5rem !important; /* Reduced from ~2rem */
+    margin-bottom: 1.25rem !important; /* Reduced from ~2rem */
+    min-height: auto !important;
+}
+
+/* Reduce KPI grid spacing */
+.kpi-grid {
+    gap: 1.25rem !important; /* Reduced from 1.5rem */
+    margin-bottom: 1.5rem !important; /* Reduced from 2rem */
+}
+
+.kpi-card {
+    padding: 1.25rem !important; /* Reduced from 1.5rem */
+}
+
+/* Unify data card headers - use brand maroon */
+.data-card-header {
+    background: linear-gradient(135deg, var(--brand-maroon) 0%, var(--brand-maroon-dark) 100%) !important;
+    padding: var(--spacing-lg) var(--spacing-xl) !important;
+}
+
+.data-card.card-purple .data-card-header,
+.data-card.card-emerald .data-card-header,
+.data-card.card-cyan .data-card-header {
+    background: linear-gradient(135deg, var(--brand-maroon) 0%, var(--brand-maroon-dark) 100%) !important;
+}
+
+/* Reduce data card body padding */
+.data-card-body {
+    padding: 1.25rem !important; /* Reduced from ~1.5-2rem */
+}
+
+/* Reduce main content padding */
+.main-content {
+    padding: 1.75rem 2.5rem !important; /* Reduced from ~2.5rem 3rem */
+}
+
+/* Standardize buttons - remove orange, use primary */
+.btn-primary,
+button[type="submit"].btn-primary,
+a.btn-primary {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--primary-dark) !important;
+}
+
+/* Make secondary buttons less loud */
+.btn-secondary,
+button.btn-secondary {
+    background: transparent !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text) !important;
+}
+
+/* Table row height reduction */
+.table-wrapper tbody tr,
+table tbody tr {
+    height: auto;
+    min-height: 48px; /* Reduced from ~56px */
+}
+
+.table-wrapper tbody td,
+table tbody td {
+    padding: var(--spacing-sm) var(--spacing-md) !important;
+}
+
+/* Filter bar compact */
+.filter-bar {
+    padding: var(--spacing-sm) var(--spacing-md) !important;
+    margin-bottom: var(--spacing-md) !important;
+}
+
+/* Reduce breadcrumb spacing */
+.breadcrumb {
+    margin-bottom: 1rem !important; /* Reduced from ~1.5rem */
+    padding: 0.5rem 0 !important;
+}
+
+/* Compact inventory/product rows */
+.product-row,
+.inventory-row {
+    padding: var(--spacing-md) !important; /* Reduced */
+}
+
+.product-thumbnail,
+.inventory-thumbnail {
+    width: 60px !important; /* Reduced from ~80px */
+    height: 60px !important;
+}
+
+/* QR code thumbnail smaller */
+.qr-thumbnail {
+    width: 50px !important;
+    height: 50px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+/* Status chips - apply to existing badges */
+.badge.available,
+.badge.approved,
+.badge.returned {
+    background: rgba(16, 185, 129, 0.1) !important;
+    color: var(--success-dark) !important;
+    border: 1px solid rgba(16, 185, 129, 0.2) !important;
+    padding: 2px 10px !important;
+    border-radius: 9999px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+.badge.pending {
+    background: rgba(59, 130, 246, 0.1) !important;
+    color: var(--info-dark) !important;
+    border: 1px solid rgba(59, 130, 246, 0.2) !important;
+    padding: 2px 10px !important;
+    border-radius: 9999px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+.badge.return-requested {
+    background: rgba(245, 158, 11, 0.1) !important;
+    color: var(--warning-dark) !important;
+    border: 1px solid rgba(245, 158, 11, 0.2) !important;
+    padding: 2px 10px !important;
+    border-radius: 9999px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+.badge.overdue,
+.badge.borrowed,
+.badge.empty,
+.badge.not-returned {
+    background: rgba(239, 68, 68, 0.1) !important;
+    color: var(--danger-dark) !important;
+    border: 1px solid rgba(239, 68, 68, 0.2) !important;
+    padding: 2px 10px !important;
+    border-radius: 9999px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+/* Remove orange buttons */
+.btn-warning:not(.status-chip),
+button.btn-warning:not(.status-chip) {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: white !important;
+}
+
+/* Sidebar mode badge - small pill */
+.mode-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+}
+
+.mode-badge.mock {
+    background: var(--warning);
+    color: white;
+}
+
+.mode-badge.cloud {
+    background: var(--success);
+    color: white;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .main-content {
+        padding: 1rem 1.25rem !important;
+    }
+    
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 1rem !important;
+    }
+}
+
+@media (max-width: 390px) {
+    .kpi-grid {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .table-wrapper {
+        overflow-x: auto;
+    }
+    
+    .table-wrapper table {
+        min-width: 600px;
+    }
+}
+

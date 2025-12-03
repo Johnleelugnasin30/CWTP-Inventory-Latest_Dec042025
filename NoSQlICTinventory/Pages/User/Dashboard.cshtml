@@ -1,0 +1,327 @@
+@page
+@model NoSQlICTinventory.Pages.User.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CWTP Asset Inventory System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cwtp-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/text-color-fix.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+    <style>
+        /* Animated Background for Dashboard */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -2;
+            background: linear-gradient(135deg, #fdf2f4 0%, #fef9e7 25%, #f0fdf4 50%, #eff6ff 75%, #fdf2f8 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 20% 20%, rgba(128, 0, 32, 0.06) 0%, transparent 50%), 
+                        radial-gradient(ellipse at 80% 80%, rgba(34, 139, 34, 0.06) 0%, transparent 50%), 
+                        radial-gradient(ellipse at 40% 60%, rgba(255, 215, 0, 0.04) 0%, transparent 50%);
+            animation: overlayPulse 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-size: 18px;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-primary);
+        }
+
+        body.dark-mode::before {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        }
+
+        .main-content {
+            padding: 2.5rem 3rem;
+            min-height: calc(100vh - 90px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+            padding: 1.5rem 2rem;
+            border-radius: 24px;
+            margin-bottom: 1.5rem;
+            color: white;
+            box-shadow: 0 10px 40px rgba(128, 0, 32, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 4s infinite;
+        }
+
+        .welcome-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        body.dark-mode .action-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #e2e8f0;
+        }
+
+        .action-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+
+        .action-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .action-card:nth-child(1) .action-icon {
+            background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+        }
+
+        .action-card:nth-child(2) .action-icon {
+            background: linear-gradient(135deg, var(--cwtp-forest), var(--cwtp-forest-dark));
+        }
+
+        .action-card:nth-child(3) .action-icon {
+            background: linear-gradient(135deg, var(--cwtp-gold), var(--cwtp-gold-dark));
+        }
+
+        .action-card:nth-child(4) .action-icon {
+            background: linear-gradient(135deg, var(--cwtp-navy), var(--cwtp-navy-light));
+        }
+
+        .action-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .action-description {
+            font-size: 0.95rem;
+            color: #718096;
+            margin: 0;
+        }
+
+        body.dark-mode .action-description {
+            color: #cbd5e0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        body.dark-mode .stat-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.pending {
+            background: linear-gradient(135deg, var(--cwtp-gold), var(--cwtp-gold-dark));
+        }
+
+        .stat-icon.active {
+            background: linear-gradient(135deg, var(--cwtp-forest), var(--cwtp-forest-dark));
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0;
+            color: #2d3748;
+        }
+
+        body.dark-mode .stat-info h3 {
+            color: #e2e8f0;
+        }
+
+        .stat-info p {
+            font-size: 0.9rem;
+            color: #718096;
+            margin: 0;
+        }
+
+        body.dark-mode .stat-info p {
+            color: #cbd5e0;
+        }
+
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_UserSidebar")
+
+    <main class="main-content">
+        @if (Model.CurrentUser != null)
+        {
+            <div class="welcome-section">
+                <h1 class="welcome-title">
+                    <i class="fas fa-hand-sparkles"></i>
+                    Welcome, @(!string.IsNullOrEmpty(Model.CurrentUser.Nickname) ? Model.CurrentUser.Nickname : Model.CurrentUser.Email)!
+                </h1>
+                <p class="welcome-subtitle">Welcome to CWTP Asset Inventory System</p>
+            </div>
+
+            <div class="quick-actions">
+                <a asp-page="/User/Products" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <h3 class="action-title">Browse Products</h3>
+                    <p class="action-description">View all available inventory items</p>
+                </a>
+
+                <a asp-page="/User/MyBorrows" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-hand-holding"></i>
+                    </div>
+                    <h3 class="action-title">My Borrows</h3>
+                    <p class="action-description">Manage your borrowed items</p>
+                </a>
+
+                <a asp-page="/User/Profile" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h3 class="action-title">My Profile</h3>
+                    <p class="action-description">Update your account settings</p>
+                </a>
+
+                <a asp-page="/User/Settings" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h3 class="action-title">Settings</h3>
+                    <p class="action-description">Configure your preferences</p>
+                </a>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon pending">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>@Model.PendingRequestsCount</h3>
+                        <p>Pending Requests</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon active">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>@Model.ActiveBorrowsCount</h3>
+                        <p>Active Borrows</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </main>
+</body>
+</html>
+

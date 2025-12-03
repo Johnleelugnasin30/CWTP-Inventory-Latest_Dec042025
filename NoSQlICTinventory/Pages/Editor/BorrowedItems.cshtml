@@ -1,0 +1,453 @@
+@page
+@using System.Linq
+@model NoSQlICTinventory.Pages.Editor.BorrowedItemsModel
+@{
+    ViewData["Title"] = "Borrowed Items Monitoring";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borrowed Items - CWTP Asset Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            font-size: 18px;
+            color: #4a5568;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .data-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        body.dark-mode .data-card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body.dark-mode .data-card-body {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .data-table thead th {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #cbd5e1;
+            border-bottom: 3px solid #475569;
+        }
+
+        body.dark-mode .data-table tbody td {
+            color: #e2e8f0;
+            border-bottom: 1px solid #475569;
+        }
+
+        body.dark-mode .breadcrumb {
+            color: #cbd5e1;
+        }
+
+        body.dark-mode .breadcrumb a {
+            color: #a78bfa;
+        }
+
+        .main-content {
+            padding: 2.5rem 3rem;
+            min-height: calc(100vh - 90px);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+            font-size: 1.15rem;
+            color: #4a5568;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .breadcrumb a:hover {
+            color: #764ba2;
+        }
+
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            padding: 1.5rem 2.25rem;
+            border-radius: 16px;
+            margin-bottom: 2.5rem;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            color: #276749;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #c53030;
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 2.5rem;
+        }
+
+        .data-card-header {
+            padding: 1.75rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+            font-size: 1.65rem;
+            font-weight: 700;
+        }
+
+        .data-card-body {
+            padding: 2.5rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead th {
+            background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+            padding: 1.5rem 1.75rem;
+            text-align: left;
+            font-weight: 700;
+            color: #4a5568;
+            font-size: 1.05rem;
+            text-transform: uppercase;
+            letter-spacing: 0.75px;
+            border-bottom: 3px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .data-table tbody td {
+            padding: 1.5rem 1.75rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+            vertical-align: middle;
+            font-size: 1.15rem;
+        }
+
+        .data-table tbody tr:hover {
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.65rem 1.25rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .badge-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .badge-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.5rem;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+        }
+
+        .btn-sm {
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2.5rem;
+        }
+
+        .empty-state-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2.5rem;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .empty-state-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-text {
+            color: #718096;
+            font-size: 1.25rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_EditorSidebar")
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/Editor/Dashboard"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Borrowed Items</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> @Model.Message
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+            </div>
+        }
+
+        <div class="data-card">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-hand-holding"></i> Borrowed Items Monitoring
+                </div>
+                <form method="post" asp-page-handler="SendRemindersToAll" style="display: inline;" onsubmit="return confirm('Send reminder emails to all users with borrowed items?');">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-envelope"></i> Send Reminders to All
+                    </button>
+                </form>
+            </div>
+            <div class="data-card-body">
+                @if (Model.BorrowedItems.Any())
+                {
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-user"></i> User</th>
+                                    <th><i class="fas fa-box"></i> Product</th>
+                                    <th><i class="fas fa-calendar-check"></i> Borrow Date</th>
+                                    <th><i class="fas fa-calendar-times"></i> Due Date</th>
+                                    <th><i class="fas fa-clock"></i> Days Remaining</th>
+                                    <th><i class="fas fa-info-circle"></i> Status</th>
+                                    <th><i class="fas fa-cogs"></i> Management</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.BorrowedItems.OrderBy(r => r.DueDate?.ToDateTime() ?? DateTime.MaxValue))
+                                {
+                                    var dueDate = item.DueDate?.ToDateTime() ?? DateTime.UtcNow.AddDays(7);
+                                    var daysUntilDue = (dueDate - DateTime.Now).Days;
+                                    var isOverdue = daysUntilDue < 0;
+                                    var isUrgent = daysUntilDue <= 1;
+                                    
+                                    <tr style="@(isOverdue ? "background: rgba(235, 51, 73, 0.1);" : isUrgent ? "background: rgba(255, 193, 7, 0.1);" : "")">
+                                        <td>
+                                            <div class="user-info">
+                                                <div class="user-avatar">
+                                                    @(!string.IsNullOrEmpty(item.UserEmail) ? item.UserEmail.Substring(0, 1).ToUpper() : "?")
+                                                </div>
+                                                <span>@item.UserEmail</span>
+                                            </div>
+                                        </td>
+                                        <td><strong>@item.ProductName</strong></td>
+                                        <td>
+                                            @if (item.BorrowDate != null)
+                                            {
+                                                @item.BorrowDate.Value.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy HH:mm")
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #a0aec0;">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span style="@(isOverdue ? "color: #dc3545; font-weight: bold;" : isUrgent ? "color: #ffc107; font-weight: bold;" : "")">
+                                                @dueDate.ToString("MMM dd, yyyy HH:mm")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (isOverdue)
+                                            {
+                                                <span class="badge badge-danger">
+                                                    <i class="fas fa-exclamation-triangle"></i> Overdue (@Math.Abs(daysUntilDue) days)
+                                                </span>
+                                            }
+                                            else if (isUrgent)
+                                            {
+                                                <span class="badge badge-warning">
+                                                    <i class="fas fa-clock"></i> @daysUntilDue day(s) left
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>@daysUntilDue day(s) left</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.Status == "return_requested")
+                                            {
+                                                <span class="badge badge-info">
+                                                    <i class="fas fa-undo"></i> Return Requested
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-success">
+                                                    <i class="fas fa-check-circle"></i> Active
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                                @if (item.Status == "return_requested")
+                                                {
+                                                    <form method="post" asp-page-handler="ProcessReturn" style="display: inline;" onsubmit="return confirm('Process return for this item? This will update the stock and mark the item as returned.');">
+                                                        <input type="hidden" name="requestId" value="@item.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-success" title="Process Return">
+                                                            <i class="fas fa-check"></i> Process Return
+                                                        </button>
+                                                    </form>
+                                                }
+                                                @if (item.Status == "approved")
+                                                {
+                                                    <form method="post" asp-page-handler="SendReminder" style="display: inline;">
+                                                        <input type="hidden" name="requestId" value="@item.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-primary" title="Send Reminder">
+                                                            <i class="fas fa-envelope"></i> Send Reminder
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                        <div class="empty-state-title">No Borrowed Items</div>
+                        <div class="empty-state-text">There are currently no borrowed items to monitor.</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleDarkMode() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', body.classList.contains('dark-mode') ? 'enabled' : 'disabled');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+            }
+        });
+    </script>
+</body>
+</html>
+

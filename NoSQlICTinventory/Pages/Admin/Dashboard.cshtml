@@ -1,0 +1,904 @@
+@page
+@using System.Linq
+@model NoSQlICTinventory.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CWTP Asset Inventory System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-sidebar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/text-color-fix.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/font-consistency.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/icon-color-fix.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-fixes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mobile-responsive.css" asp-append-version="true" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Early Theme Initialization - Prevents Flash -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('theme');
+            const theme = (saved === 'light' || saved === 'dark') ? saved : 'light';
+            const html = document.documentElement;
+            html.setAttribute('data-theme', theme);
+            if (theme === 'dark') {
+                html.classList.add('theme-dark');
+            }
+        })();
+    </script>
+    
+    <script src="~/js/theme-toggle.js" asp-append-version="true"></script>
+    <script src="~/js/mobile-sidebar.js" asp-append-version="true"></script>
+</head>
+<body>
+    @await Html.PartialAsync("_AdminSidebar")
+    @{
+        var currentUserEmail = User.Identity?.Name ?? "";
+        var isSuperAdmin = string.Equals(currentUserEmail, "admin", StringComparison.OrdinalIgnoreCase);
+    }
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/Admin/Dashboard"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Dashboard</span>
+        </div>
+
+        @if (Model.CurrentUser != null)
+        {
+            <div class="welcome-banner">
+                <h2>
+                    <i class="fas fa-hand-sparkles"></i> 
+                    Welcome back, @(!string.IsNullOrEmpty(Model.CurrentUser.Nickname) ? Model.CurrentUser.Nickname : Model.CurrentUser.Email)!
+                </h2>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> @Model.Message
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+            </div>
+        }
+
+        <!-- Statistics KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.TotalProducts">@Model.TotalProducts</div>
+                        <div class="kpi-label">Total Products</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-boxes-stacked"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.TotalBorrows">@Model.TotalBorrows</div>
+                        <div class="kpi-label">Total Borrows</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-hand-holding-hand"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.ActiveBorrows">@Model.ActiveBorrows</div>
+                        <div class="kpi-label">Active Borrows</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.PendingRequests">@Model.PendingRequests</div>
+                        <div class="kpi-label">Pending Requests</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Bar Chart -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-chart-column"></i> Most Borrowed Products
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="filter-controls">
+                        <span class="filter-btn active">
+                            <i class="fas fa-calendar-days"></i> Past @Model.SelectedDays Days
+                        </span>
+                    </div>
+                    <div class="chart-container" style="min-height: 300px;">
+                        <canvas id="borrowChart"></canvas>
+                    </div>
+                    <div class="empty-state" id="borrowEmptyState" style="display: none;">
+                        <div class="empty-state-icon"><i class="fas fa-chart-column"></i></div>
+                        <div class="empty-state-title">No Borrow Data Available</div>
+                        <div class="empty-state-text">There are no borrow records for the selected period.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donut Chart -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-chart-pie"></i> Status Breakdown
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="donut-chart-container" style="min-height: 300px;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    <div class="empty-state" id="statusEmptyState" style="display: none;">
+                        <div class="empty-state-icon"><i class="fas fa-chart-pie"></i></div>
+                        <div class="empty-state-title">No Status Data</div>
+                        <div class="empty-state-text">Product status data is not available.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User System Usage Time -->
+        <div class="data-card card-cyan">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-user-clock"></i> User System Usage Time
+                </div>
+            </div>
+            <div class="data-card-body">
+                @if (Model.UserUsageTimes.Any())
+                {
+                    <div class="filter-controls">
+                        <span class="filter-btn active">
+                            <i class="fas fa-calendar-days"></i> Past @Model.SelectedDays Days
+                        </span>
+                    </div>
+                    <div class="usage-table-wrapper">
+                        <table class="usage-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-user"></i> User</th>
+                                    <th><i class="fas fa-stopwatch"></i> Usage Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var userUsage in Model.UserUsageTimes.OrderByDescending(u => u.Value))
+                                {
+                                    var hours = (int)userUsage.Value.TotalHours;
+                                    var minutes = userUsage.Value.Minutes;
+                                    var displayTime = hours > 0 ? $"{hours}h {minutes}m" : $"{minutes}m";
+                                    var initials = string.Join("", userUsage.Key.Split(' ').Take(2).Select(s => s.Length > 0 ? s[0].ToString().ToUpper() : ""));
+                                    if (initials.Length == 0) initials = userUsage.Key.Length > 0 ? userUsage.Key[0].ToString().ToUpper() : "?";
+                                    <tr>
+                                        <td>
+                                            <div class="user-cell">
+                                                <div class="user-avatar">@initials</div>
+                                                <span>@userUsage.Key</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="usage-badge">
+                                                <i class="fas fa-clock"></i> @displayTime
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-user-clock"></i></div>
+                        <div class="empty-state-title">No Usage Data</div>
+                        <div class="empty-state-text">No user activity recorded for this period.</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Additional KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.TotalQuantity">0</div>
+                        <div class="kpi-label">Total Quantity</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.CategoriesCount">0</div>
+                        <div class="kpi-label">Categories</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value" data-count="@Model.TotalUsers">0</div>
+                        <div class="kpi-label">Total Users</div>
+                    </div>
+                    <div class="kpi-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="data-card">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-bolt"></i> Quick Actions
+                </div>
+            </div>
+            <div class="data-card-body">
+                <div class="quick-actions-grid">
+                    <a asp-page="/Editor/BorrowedItems" class="btn">
+                        <i class="fas fa-hand-holding"></i> Items Borrowed
+                    </a>
+                    <a asp-page="/Admin/Products" class="btn">
+                        <i class="fas fa-boxes-stacked"></i> Products
+                    </a>
+                    <a href="#user-management-section" class="btn" onclick="document.getElementById('user-management-section').scrollIntoView({behavior: 'smooth'}); return false;">
+                        <i class="fas fa-users-cog"></i> Manage Users
+                    </a>
+                    <a asp-page="/Admin/BorrowRequests" class="btn">
+                        <i class="fas fa-clipboard-list"></i> Borrow & return Request
+                    </a>
+                    <a asp-page="/Admin/LoginHistory" class="btn">
+                        <i class="fas fa-history"></i> Login History
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="data-card">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-clock"></i> Recent Activity
+                </div>
+                <a asp-page="/Admin/LoginHistory" class="btn btn-header">
+                    <i class="fas fa-eye"></i> View All
+                </a>
+            </div>
+            <div class="data-card-body">
+                @if (Model.RecentLogins.Any())
+                {
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-envelope"></i> Email</th>
+                                    <th><i class="fas fa-clock"></i> Time</th>
+                                    <th><i class="fas fa-calendar-alt"></i> Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var login in Model.RecentLogins.Take(10))
+                                {
+                                    <tr>
+                                        <td><strong>@login.Email</strong></td>
+                                        <td>@login.Timestamp.ToDateTime().ToLocalTime().ToString("HH:mm:ss")</td>
+                                        <td>@login.Timestamp.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                        <div class="empty-state-title">No Recent Activity</div>
+                        <div class="empty-state-text">Activity will appear here once users start logging in.</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- User Management Section -->
+        <div id="user-management-section" class="data-card card-emerald">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-users-cog"></i> User Management
+                </div>
+                <button type="button" onclick="showCreateUserModal()" class="btn btn-header">
+                    <i class="fas fa-user-plus"></i> Create Admin/Editor
+                </button>
+            </div>
+            <div class="data-card-body">
+                @if (Model.Users.Any())
+                {
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-envelope"></i> Email</th>
+                                    <th><i class="fas fa-user-tag"></i> Role</th>
+                                    <th><i class="fas fa-info-circle"></i> Status</th>
+                                    <th><i class="fas fa-calendar-plus"></i> Created</th>
+                                    <th><i class="fas fa-sign-in-alt"></i> Last Login</th>
+                                    <th><i class="fas fa-cogs"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in Model.Users)
+                                {
+                                    <tr>
+                                        <td><strong>@user.Email</strong></td>
+                                        <td>
+                                            @if (user.Role?.ToLower() == "admin")
+                                            {
+                                                <span class="badge badge-danger"><i class="fas fa-user-shield"></i> Admin</span>
+                                            }
+                                            else if (user.Role?.ToLower() == "editor")
+                                            {
+                                                <span class="badge badge-warning"><i class="fas fa-edit"></i> Editor</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-info"><i class="fas fa-user"></i> User</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @{
+                                                var accountStatusLabel = "Active";
+                                                var accountStatusBadge = "badge-success";
+                                                
+                                                if (user.Status?.ToLower() == "rejected" || user.Status?.ToLower() == "terminated")
+                                                {
+                                                    accountStatusLabel = "Terminated";
+                                                    accountStatusBadge = "badge-danger";
+                                                }
+                                                else if (user.Status?.ToLower() == "approved")
+                                                {
+                                                    if (user.LastLoginAt == null || (DateTime.UtcNow - user.LastLoginAt.Value.ToDateTime()).TotalDays > 90)
+                                                    {
+                                                        accountStatusLabel = "Inactive";
+                                                        accountStatusBadge = "badge-warning";
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    accountStatusLabel = "Pending";
+                                                    accountStatusBadge = "badge-warning";
+                                                }
+                                            }
+                                            <span class="badge @accountStatusBadge">@accountStatusLabel</span>
+                                        </td>
+                                        <td>@(user.CreatedAt != default(Google.Cloud.Firestore.Timestamp) ? user.CreatedAt.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy") : "N/A")</td>
+                                        <td>@(user.LastLoginAt != null ? user.LastLoginAt.Value.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy HH:mm") : "Never")</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                @if (user.Status?.ToLower() == "pending")
+                                                {
+                                                    <form method="post" asp-page-handler="Approve" style="display: inline;">
+                                                        <input type="hidden" name="userId" value="@user.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-success" title="Approve"><i class="fas fa-check"></i></button>
+                                                    </form>
+                                                    <form method="post" asp-page-handler="Reject" style="display: inline;">
+                                                        <input type="hidden" name="userId" value="@user.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-danger" title="Reject"><i class="fas fa-times"></i></button>
+                                                    </form>
+                                                }
+                                                <button type="button" onclick="showEditUserModal('@user.Id')" class="btn btn-sm btn-primary" title="Edit"><i class="fas fa-edit"></i></button>
+                                                @{
+                                                    var loggedInUserEmail = User.Identity?.Name ?? "";
+                                                    var isLoggedInSuperAdmin = string.Equals(loggedInUserEmail, "admin", StringComparison.OrdinalIgnoreCase);
+                                                    var isNotLoggedInUser = !string.Equals(user.Email, loggedInUserEmail, StringComparison.OrdinalIgnoreCase);
+                                                }
+                                                @if (isLoggedInSuperAdmin && isNotLoggedInUser)
+                                                {
+                                                    <form method="post" asp-page-handler="DeleteUser" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this account?');">
+                                                        <input type="hidden" name="userId" value="@user.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="fas fa-trash"></i></button>
+                                                    </form>
+                                                }
+                                            </div>
+                                            
+                                            <!-- Edit User Modal -->
+                                            <div id="editUserModal_@user.Id" class="modal">
+                                                <div class="modal-content" style="max-width: 500px; width: 90%; margin: 5% auto; padding: 2rem; position: relative;">
+                                                    <button onclick="closeEditUserModal('@user.Id')" class="modal-close" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 2rem; cursor: pointer; color: #999; line-height: 1;">&times;</button>
+                                                    <h3 class="modal-title" style="margin-bottom: 1.5rem; font-size: 1.5rem;"><i class="fas fa-user-edit"></i> Edit User</h3>
+                                                    <form method="post" asp-page-handler="EditUser">
+                                                        <input type="hidden" name="userId" value="@user.Id" />
+                                                        <div class="form-group">
+                                                            <label class="form-label">Email</label>
+                                                            <input type="email" name="email" value="@user.Email" class="form-control" required />
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label class="form-label">Role</label>
+                                                            <select name="role" class="form-control" required>
+                                                                <option value="user" @@(user.Role?.ToLower() == "user" ? "selected" : "")>User</option>
+                                                                <option value="editor" @@(user.Role?.ToLower() == "editor" ? "selected" : "")>Editor</option>
+                                                                <option value="admin" @@(user.Role?.ToLower() == "admin" ? "selected" : "")>Admin</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="modal-actions">
+                                                            <button type="button" onclick="closeEditUserModal('@user.Id')" class="btn btn-secondary"><i class="fas fa-times"></i> Cancel</button>
+                                                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                                                            @{
+                                                                var loggedInUserEmail = User.Identity?.Name ?? "";
+                                                                var isLoggedInSuperAdmin = string.Equals(loggedInUserEmail, "admin", StringComparison.OrdinalIgnoreCase);
+                                                                var isNotLoggedInUser = !string.Equals(user.Email, loggedInUserEmail, StringComparison.OrdinalIgnoreCase);
+                                                            }
+                                                            @if (isLoggedInSuperAdmin && isNotLoggedInUser)
+                                                            {
+                                                                <button type="button" onclick="showDeleteUserModal('@user.Id', '@user.Email')" class="btn btn-danger" style="margin-left: auto;"><i class="fas fa-trash"></i> Delete User</button>
+                                                            }
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-users"></i></div>
+                        <div class="empty-state-title">No Users Found</div>
+                        <div class="empty-state-text">No users have been registered yet.</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+
+    <!-- Create User Modal -->
+    <div id="createUserModal" class="modal">
+        <div class="modal-content">
+            <button onclick="closeCreateUserModal()" class="modal-close">&times;</button>
+            <h3 class="modal-title"><i class="fas fa-user-plus"></i> Create Admin/Editor</h3>
+            <form method="post" asp-page-handler="CreateEditor">
+                <div class="form-group">
+                    <label class="form-label">Email/Username</label>
+                    <input type="text" name="email" class="form-control" placeholder="admin@example.com" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Enter password" required />
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeCreateUserModal()" class="btn btn-secondary"><i class="fas fa-times"></i> Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus"></i> Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete User Confirmation Modal -->
+    <div id="deleteUserModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <button onclick="closeDeleteUserModal()" class="modal-close">&times;</button>
+            <h3 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Delete User Account</h3>
+            <form method="post" asp-page-handler="DeleteUser" id="deleteUserForm">
+                <input type="hidden" name="userId" id="deleteUserId" />
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="text" id="deleteUserEmail" class="form-control" readonly style="background: #f5f5f5;" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reason for Deletion (Optional)</label>
+                    <textarea name="reason" id="deleteUserReason" class="form-control" rows="4" placeholder="Enter reason for account deletion (optional)"></textarea>
+                </div>
+                <div style="background: #fee2e2; border-left: 4px solid #ef4444; padding: 15px; margin: 20px 0; border-radius: 4px;">
+                    <p style="margin: 0; color: #dc2626; font-weight: 600;"><i class="fas fa-exclamation-triangle"></i> Warning: This action cannot be undone. The user will receive an email notification and will no longer be able to access the system.</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeDeleteUserModal()" class="btn btn-secondary"><i class="fas fa-times"></i> Cancel</button>
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Delete Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Animated Counter - Initialize immediately
+        function animateCounters() {
+            document.querySelectorAll('.kpi-value[data-count]').forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-count')) || 0;
+                // Set initial value immediately
+                counter.textContent = target.toLocaleString();
+                
+                // Animate if target > 0
+                if (target > 0) {
+                    const duration = 1500;
+                    const step = target / (duration / 16);
+                    let current = 0;
+                    const updateCounter = () => {
+                        current += step;
+                        if (current < target) {
+                            counter.textContent = Math.floor(current).toLocaleString();
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.textContent = target.toLocaleString();
+                        }
+                    };
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                updateCounter();
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.5 });
+                    observer.observe(counter);
+                }
+            });
+        }
+        
+        // Call immediately on page load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', animateCounters);
+        } else {
+            animateCounters();
+        }
+        // Also call after a short delay to ensure elements are rendered
+        setTimeout(animateCounters, 100);
+        setTimeout(animateCounters, 500);
+
+        // Chart Colors - Maroon Variations
+        const chartColors = {
+            maroon: 'rgba(139, 38, 53, 0.8)',
+            maroonLight: 'rgba(168, 50, 77, 0.8)',
+            maroonLighter: 'rgba(196, 90, 111, 0.8)',
+            maroonDark: 'rgba(107, 29, 40, 0.8)',
+            maroonDarker: 'rgba(90, 26, 35, 0.8)'
+        };
+
+        // Always try to render borrow chart
+        const borrowCtx = document.getElementById('borrowChart');
+        const borrowEmptyState = document.getElementById('borrowEmptyState');
+        if (borrowCtx) {
+            @if (Model.ProductBorrowCounts.Any())
+            {
+                <text>
+                if (borrowEmptyState) borrowEmptyState.style.display = 'none';
+                const gradient = borrowCtx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+                gradient.addColorStop(0, 'rgba(139, 38, 53, 0.9)');
+                gradient.addColorStop(1, 'rgba(168, 50, 77, 0.6)');
+                new Chart(borrowCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProductBorrowCounts.Keys)),
+                        datasets: [{
+                            data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProductBorrowCounts.Values)),
+                            backgroundColor: gradient,
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { 
+                            legend: { display: false },
+                            tooltip: {
+                                titleFont: { family: 'Inter' },
+                                bodyFont: { family: 'Inter' }
+                            }
+                        },
+                        scales: {
+                            y: { 
+                                beginAtZero: true, 
+                                ticks: { 
+                                    color: '#6b7685',
+                                    font: { family: 'Inter', size: 12 }
+                                }, 
+                                grid: { color: 'rgba(100,110,125,0.1)' } 
+                            },
+                            x: { 
+                                ticks: { 
+                                    color: '#6b7685', 
+                                    maxRotation: 45,
+                                    font: { family: 'Inter', size: 11 }
+                                }, 
+                                grid: { display: false } 
+                            }
+                        }
+                    }
+                });
+                </text>
+            }
+            else
+            {
+                <text>
+                // Show empty state, hide chart
+                const chartContainer = borrowCtx.closest('.chart-container');
+                if (chartContainer) chartContainer.style.display = 'none';
+                if (borrowEmptyState) borrowEmptyState.style.display = 'block';
+                </text>
+            }
+        }
+
+        // Always try to render status chart
+        const statusCtx = document.getElementById('statusChart');
+        if (statusCtx) {
+            @if (Model.StatusBreakdown.Any())
+            {
+                <text>
+                const colorMap = { 
+                    'available': chartColors.maroon, 
+                    'borrowed': chartColors.maroonLight, 
+                    'broken': chartColors.maroonDark,
+                    'out of stock': chartColors.maroonDarker
+                };
+                const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusBreakdown.Keys));
+                const colors = labels.map((k, i) => {
+                    const key = k.toLowerCase();
+                    if (colorMap[key]) return colorMap[key];
+                    // Cycle through maroon variations if status not in map
+                    const maroonVariations = [chartColors.maroon, chartColors.maroonLight, chartColors.maroonLighter, chartColors.maroonDark];
+                    return maroonVariations[i % maroonVariations.length];
+                });
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+                        datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusBreakdown.Values)), backgroundColor: colors, borderWidth: 3, borderColor: '#fff' }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: { 
+                            legend: { 
+                                position: 'bottom', 
+                                labels: { 
+                                    color: '#6b7685', 
+                                    padding: 15,
+                                    font: { family: 'Inter', size: 12 }
+                                } 
+                            },
+                            tooltip: {
+                                titleFont: { family: 'Inter' },
+                                bodyFont: { family: 'Inter' }
+                            }
+                        }
+                    }
+                });
+                </text>
+            }
+            else
+            {
+                <text>
+                // Show empty state, hide chart
+                if (statusCtx) {
+                    const chartContainer = statusCtx.closest('.donut-chart-container');
+                    if (chartContainer) chartContainer.style.display = 'none';
+                    statusCtx.style.display = 'none';
+                }
+                const statusEmptyState = document.getElementById('statusEmptyState');
+                if (statusEmptyState) {
+                    statusEmptyState.style.display = 'block';
+                } else {
+                    // Create empty state if it doesn't exist
+                    const container = statusCtx?.closest('.data-card-body');
+                    if (container) {
+                        container.innerHTML += '<div class="empty-state" id="statusEmptyState"><div class="empty-state-icon"><i class="fas fa-chart-pie"></i></div><div class="empty-state-title">No Status Data</div><div class="empty-state-text">Product status data is not available.</div></div>';
+                    }
+                }
+                </text>
+            }
+        }
+
+        // Modal Functions
+        function showEditUserModal(userId) {
+            document.getElementById('editUserModal_' + userId).style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeEditUserModal(userId) {
+            document.getElementById('editUserModal_' + userId).style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        function showCreateUserModal() {
+            document.getElementById('createUserModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeCreateUserModal() {
+            document.getElementById('createUserModal').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        
+        function showDeleteUserModal(userId, userEmail) {
+            document.getElementById('deleteUserId').value = userId;
+            document.getElementById('deleteUserEmail').value = userEmail;
+            document.getElementById('deleteUserReason').value = '';
+            document.getElementById('deleteUserModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeDeleteUserModal() {
+            document.getElementById('deleteUserModal').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        
+        // Handle delete form submission with confirmation
+        document.getElementById('deleteUserForm')?.addEventListener('submit', function(e) {
+            if (!confirm('Are you absolutely sure you want to delete this user account? This action cannot be undone.')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        window.onclick = function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', animateCounters);
+    </script>
+    <style>
+        /* Fix modal size - ensure modals are properly sized */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-title {
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--cwtp-maroon);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--cwtp-maroon);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+    </style>
+</body>
+</html>

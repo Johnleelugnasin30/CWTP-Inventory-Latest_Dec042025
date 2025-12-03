@@ -1,0 +1,461 @@
+@page
+@model NoSQlICTinventory.Pages.Admin.FirebaseTestModel
+@{
+    ViewData["Title"] = "Firebase Connection Test";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Test - CWTP Asset Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            font-size: 18px;
+            color: #2d3748;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .header {
+            background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
+            box-shadow: 0 4px 20px rgba(76, 29, 149, 0.4);
+        }
+
+        body.dark-mode .main-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        body.dark-mode .data-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        body.dark-mode .data-card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body.dark-mode .data-card-body {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .alert-success {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(74, 222, 128, 0.2) 100%);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        body.dark-mode .alert-warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(251, 191, 36, 0.2) 100%);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        body.dark-mode code {
+            background: #1e293b;
+            color: #86efac;
+            border-color: #475569;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 2.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.75rem;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .header-nav a {
+            color: rgba(255,255,255,0.95);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .header-nav a i {
+            font-size: 1.35rem;
+        }
+
+        .header-nav a:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .header-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.45rem;
+        }
+
+        .header-icon:hover {
+            background: rgba(255,255,255,0.25);
+            transform: scale(1.1);
+        }
+
+        .header-profile {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .header-profile:hover {
+            border-color: white;
+            transform: scale(1.08);
+        }
+
+        .main-content {
+            padding: 2.5rem 3rem;
+            min-height: calc(100vh - 90px);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+            font-size: 1.15rem;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .breadcrumb a i {
+            font-size: 1.25rem;
+        }
+
+        .breadcrumb a:hover {
+            color: #764ba2;
+        }
+
+        .breadcrumb-separator {
+            color: #a0aec0;
+            font-size: 1rem;
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 2.5rem;
+        }
+
+        .data-card-header {
+            padding: 1.75rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+            font-size: 1.65rem;
+            font-weight: 700;
+        }
+
+        .data-card-title i {
+            font-size: 1.85rem;
+        }
+
+        .data-card-body {
+            padding: 2.5rem;
+        }
+
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+            padding: 1.75rem 2.25rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .alert i {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .alert h5 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            color: #276749;
+            box-shadow: 0 6px 20px rgba(150, 230, 161, 0.3);
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #c05621;
+            box-shadow: 0 6px 20px rgba(252, 182, 159, 0.3);
+        }
+
+        .setup-section {
+            margin-top: 2.5rem;
+        }
+
+        .setup-section h5 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .setup-section h5 i {
+            color: #667eea;
+            font-size: 1.75rem;
+        }
+
+        .setup-section ol {
+            padding-left: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .setup-section li {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            color: #4a5568;
+        }
+
+        .setup-section li a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .setup-section li a:hover {
+            color: #764ba2;
+        }
+
+        .setup-section code {
+            background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+            padding: 0.4rem 0.85rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            color: #667eea;
+            border: 2px solid #e2e8f0;
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1.25rem 2rem;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            margin-top: 1.5rem;
+        }
+
+        .btn i {
+            font-size: 1.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.55);
+        }
+
+        body.dark-mode .setup-section h5 {
+            color: #f1f5f9;
+        }
+
+        body.dark-mode .setup-section h5 i {
+            color: #a78bfa;
+        }
+
+        body.dark-mode .setup-section li {
+            color: #cbd5e1;
+        }
+
+        body.dark-mode .setup-section li a {
+            color: #a78bfa;
+        }
+
+        body.dark-mode .setup-section li a:hover {
+            color: #c4b5fd;
+        }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_AdminSidebar")
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/Admin/Dashboard"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Firebase Connection Test</span>
+        </div>
+
+        <div class="data-card">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-database"></i> Firebase Connection Status
+                </div>
+            </div>
+            <div class="data-card-body">
+                @if (Model.IsConnected)
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <h5><i class="fas fa-check-circle"></i> @Model.Status</h5>
+                            <p style="margin: 0; font-size: 1.15rem;">@Model.Message</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <h5><i class="fas fa-exclamation-triangle"></i> @Model.Status</h5>
+                            <p style="margin: 0; font-size: 1.15rem;">@Model.Message</p>
+                        </div>
+                    </div>
+                }
+
+                <div class="setup-section">
+                    <h5><i class="fas fa-cog"></i> Setup Instructions:</h5>
+                    <ol>
+                        <li>Go to <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a></li>
+                        <li>Create or select your project</li>
+                        <li>Enable Firestore Database</li>
+                        <li>Go to Project Settings → Service Accounts</li>
+                        <li>Generate new private key (downloads JSON file)</li>
+                        <li>Save the JSON file as <code>firebase-service-account.json</code> in your project root</li>
+                        <li>Update <code>appsettings.json</code> with your Project ID</li>
+                        <li>Restart the application</li>
+                    </ol>
+                </div>
+
+                <a href="~/FIREBASE_SETUP.md" target="_blank" class="btn btn-primary">
+                    <i class="fas fa-book"></i> View Full Setup Guide
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleDarkMode() {
+            const body = document.body;
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const icon = darkModeToggle.querySelector('i');
+
+            body.classList.toggle('dark-mode');
+
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                darkModeToggle.classList.add('active');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                darkModeToggle.classList.remove('active');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const icon = darkModeToggle.querySelector('i');
+
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                darkModeToggle.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

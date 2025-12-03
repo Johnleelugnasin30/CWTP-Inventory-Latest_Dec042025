@@ -1,0 +1,22 @@
+@* Unified Section Header Component *@
+@{
+    string title = ViewData["SectionTitle"] as string ?? "";
+    string icon = ViewData["SectionIcon"] as string ?? "";
+}
+
+<div class="section-header">
+    <div class="section-header-title">
+        @if (!string.IsNullOrEmpty(icon))
+        {
+            <i class="@icon"></i>
+        }
+        <span>@title</span>
+    </div>
+    @if (ViewData["SectionActions"] != null)
+    {
+        <div class="section-header-actions">
+            @Html.Raw(ViewData["SectionActions"])
+        </div>
+    }
+</div>
+

@@ -1,0 +1,1230 @@
+@page
+@using System.Linq
+@model NoSQlICTinventory.Pages.Admin.InventoryModel
+@{
+    ViewData["Title"] = "Inventory";
+    var userRole = User.FindFirst("role")?.Value ?? "";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - CWTP Asset Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cwtp-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/text-color-fix.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mobile-responsive.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+    <script src="~/js/mobile-sidebar.js" asp-append-version="true"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -2;
+            background: linear-gradient(135deg, #fdf2f4 0%, #fef9e7 25%, #f0fdf4 50%, #eff6ff 75%, #fdf2f8 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 20% 20%, rgba(128, 0, 32, 0.06) 0%, transparent 50%), 
+                        radial-gradient(ellipse at 80% 80%, rgba(34, 139, 34, 0.06) 0%, transparent 50%), 
+                        radial-gradient(ellipse at 40% 60%, rgba(255, 215, 0, 0.04) 0%, transparent 50%);
+            animation: overlayPulse 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-size: 18px;
+            position: relative;
+        }
+        
+        body.dark-mode {
+            background: var(--bg, #0b1220) !important;
+        }
+        
+        body.dark-mode::before,
+        body.dark-mode::after {
+            display: none;
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        body.dark-mode .main-content {
+            background: var(--bg, #0b1220);
+        }
+        
+        body.dark-mode .data-card {
+            background: var(--surface, #0f172a);
+            border: 1px solid var(--border, #243043);
+            box-shadow: none;
+        }
+        
+        body.dark-mode .data-card-body {
+            background: var(--surface, #0f172a);
+            color: var(--text, #e5e7eb);
+        }
+        
+        body.dark-mode .data-table {
+            background: var(--surface, #0f172a);
+            color: var(--text, #e5e7eb);
+        }
+        
+        body.dark-mode .data-table thead {
+            background: var(--panel, #111827);
+        }
+        
+        body.dark-mode .data-table th {
+            color: var(--text, #e5e7eb);
+            border-bottom: 1px solid var(--border, #243043);
+        }
+        
+        body.dark-mode .data-table td {
+            color: var(--text, #e5e7eb);
+            border-bottom: 1px solid var(--border, #243043);
+        }
+        
+        body.dark-mode .data-table tbody tr:hover {
+            background: var(--panel, #111827);
+        }
+
+        .main-content {
+            padding: 2.5rem 3rem;
+            min-height: calc(100vh - 90px);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+            font-size: 1.15rem;
+        }
+
+        .breadcrumb a {
+            color: var(--cwtp-maroon);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--cwtp-maroon-light);
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+
+        .data-card-header {
+            padding: 1.75rem 2.5rem;
+            background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 4s infinite;
+        }
+
+        @@keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .data-card-title {
+            position: relative;
+            z-index: 1;
+        }
+
+        .data-card-title {
+            color: white;
+            font-size: 1.65rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .data-card-body {
+            padding: 2.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--cwtp-maroon);
+            box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead th {
+            padding: 1.5rem;
+            text-align: left;
+            font-weight: 700;
+            color: #4a5568;
+            border-bottom: 3px solid #e2e8f0;
+        }
+
+        .data-table tbody td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .qr-code {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            padding: 5px;
+            background: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .badge-success { background: var(--primary); color: white; }
+        .badge-warning { background: var(--warning); color: white; }
+        .badge-danger { background: var(--danger); color: white; }
+
+        /* Mobile responsive styles for Inventory page */
+        @@media (max-width: 768px) {
+            .main-content {
+                padding: 1rem !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: 0 !important;
+                box-sizing: border-box !important;
+            }
+            
+            .breadcrumb {
+                font-size: 0.875rem !important;
+                margin-bottom: 1rem !important;
+                flex-wrap: wrap;
+            }
+            
+            .data-card {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+            
+            .data-card-header {
+                padding: 1rem 1.5rem !important;
+            }
+            
+            .data-card-title {
+                font-size: 1.25rem !important;
+            }
+            
+            .data-card-body {
+                padding: 1rem !important;
+            }
+            
+            /* Filter bar - stack vertically on mobile */
+            .filter-bar {
+                flex-direction: column !important;
+                gap: 0.75rem !important;
+            }
+            
+            .filter-bar input,
+            .filter-bar select {
+                width: 100% !important;
+                min-width: 100% !important;
+                flex: 1 1 100% !important;
+            }
+            
+            .filter-bar button {
+                width: 100% !important;
+            }
+            
+            .filter-bar span {
+                margin-left: 0 !important;
+                width: 100% !important;
+                text-align: center !important;
+            }
+            
+            /* Table wrapper - horizontal scroll */
+            .table-wrapper {
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            
+            .data-table {
+                min-width: 800px !important;
+                font-size: 0.875rem !important;
+            }
+            
+            .data-table thead th {
+                padding: 0.75rem 0.5rem !important;
+                font-size: 0.8rem !important;
+            }
+            
+            .data-table tbody td {
+                padding: 0.5rem !important;
+                font-size: 0.8rem !important;
+            }
+            
+            .product-image {
+                width: 40px !important;
+                height: 40px !important;
+            }
+            
+            .qr-code {
+                width: 60px !important;
+                height: 60px !important;
+            }
+            
+            /* Hide inline controls on narrow screens */
+            .quantity-control .qty-btn {
+                display: none !important;
+            }
+            .quantity-control .qty-value {
+                cursor: pointer;
+            }
+            .action-buttons .adjust-btn,
+            .action-buttons .edit-btn,
+            .action-buttons .delete-btn {
+                display: none !important;
+            }
+            .action-buttons .kebab-menu {
+                display: block !important;
+            }
+            
+            /* Modal adjustments */
+            .modal-content {
+                width: 95% !important;
+                max-width: 95% !important;
+                padding: 1.5rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    @if (userRole == "editor")
+    {
+        @await Html.PartialAsync("_EditorSidebar")
+    }
+    else
+    {
+        @await Html.PartialAsync("_AdminSidebar")
+    }
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/Admin/Dashboard"><i class="fas fa-home"></i> Home</a>
+            <span>/</span>
+            <span>Inventory</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div style="padding: 1rem; background: #10b981; color: white; border-radius: 8px; margin-bottom: 1.5rem;">
+                @Model.Message
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div style="padding: 1rem; background: #ef4444; color: white; border-radius: 8px; margin-bottom: 1.5rem;">
+                @Model.ErrorMessage
+            </div>
+        }
+
+        <div class="data-card">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-boxes"></i> All Products
+                </div>
+            </div>
+            <div class="data-card-body">
+                <!-- Compact Filter Bar -->
+                <div class="filter-bar" style="margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="searchInput" placeholder="Search products by name..." class="form-control" style="font-size: 0.95rem; padding: 0.5rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; min-width: 250px; flex: 1;" />
+                    <select name="categoryFilter" id="categoryFilter" class="form-control" style="font-size: 0.95rem; padding: 0.5rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; min-width: 200px;">
+                        <option value="">All Categories</option>
+                        @foreach (var category in Model.Categories.OrderBy(c => c))
+                        {
+                            <option value="@category" selected="@(Model.CategoryFilter == category)">@category</option>
+                        }
+                    </select>
+                    <button type="button" onclick="applyFilters()" class="btn btn-primary" style="background: var(--primary); color: white; padding: 0.5rem 1.25rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                    @if (!string.IsNullOrEmpty(Model.CategoryFilter))
+                    {
+                        <a href="/Admin/Inventory" class="btn btn-secondary" style="background: transparent; border: 1px solid #e2e8f0; color: #4a5568; padding: 0.5rem 1.25rem; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    }
+                    <span style="margin-left: auto; color: #718096; font-size: 0.9rem; font-weight: 500;">
+                        @if (!string.IsNullOrEmpty(Model.CategoryFilter))
+                        {
+                            <text><i class="fas fa-info-circle"></i> <strong>@Model.CategoryFilter</strong>: @Model.Products.Count product(s)</text>
+                        }
+                        else
+                        {
+                            <text><i class="fas fa-info-circle"></i> @Model.Products.Count total product(s)</text>
+                        }
+                    </span>
+                </div>
+                <form method="get" id="filterForm" style="display: none;">
+                    <input type="hidden" name="categoryFilter" id="hiddenCategoryFilter" />
+                    <input type="hidden" name="searchQuery" id="hiddenSearchQuery" />
+                </form>
+
+                @if (Model.Products.Any())
+                {
+                    <div class="table-wrapper" style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                                <th>QR Code</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.Products)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                        {
+                                            <img src="@product.ImageUrl" alt="@product.Name" class="product-image" />
+                                        }
+                                        else
+                                        {
+                                            <div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="fas fa-image" style="color: #999;"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td><strong>@product.Name</strong></td>
+                                    <td>@product.Category</td>
+                                    <td>
+                                        @{
+                                            var activeBorrows = Model.ActiveBorrowCounts.ContainsKey(product.Id) ? Model.ActiveBorrowCounts[product.Id] : 0;
+                                            // Allow inline adjustments if no active borrows (can decrease to 0)
+                                            var canUseInline = activeBorrows == 0;
+                                        }
+                                        <div class="quantity-control" data-product-id="@product.Id" data-current-qty="@product.Quantity" data-active-borrows="@activeBorrows" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                            <button type="button" class="qty-btn qty-decrease" onclick="handleInlineAdjust('@product.Id', -1)" style="width: 32px; height: 32px; border: 1px solid #e2e8f0; background: white; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #4a5568;" title="Decrease by 1" @(product.Quantity > activeBorrows ? "" : "disabled")>
+                                                <i class="fas fa-minus" style="font-size: 0.75rem;"></i>
+                                            </button>
+                                            <span class="qty-value" style="min-width: 40px; text-align: center; font-weight: 600; font-size: 1rem; color: #2d3748; cursor: pointer;" onclick="showAdjustModal('@product.Id', '@product.Name', @product.Quantity, @activeBorrows)" title="Click to adjust">@product.Quantity</span>
+                                            <button type="button" class="qty-btn qty-increase" onclick="handleInlineAdjust('@product.Id', 1)" style="width: 32px; height: 32px; border: 1px solid #e2e8f0; background: white; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #4a5568;" title="Increase by 1" @(canUseInline ? "" : "disabled")>
+                                                <i class="fas fa-plus" style="font-size: 0.75rem;"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var statusClass = "status-chip available";
+                                            var statusIcon = "fa-check-circle";
+                                            var statusText = "Available";
+                                            
+                                            // Check if product has active borrows (not returned yet)
+                                            var hasActiveBorrows = Model.ProductHasActiveBorrows.ContainsKey(product.Id) && 
+                                                                   Model.ProductHasActiveBorrows[product.Id];
+                                            
+                                            if (product.Status == "broken")
+                                            {
+                                                statusClass = "status-chip broken";
+                                                statusIcon = "fa-tools";
+                                                statusText = "Under Maintenance";
+                                            }
+                                            else if (hasActiveBorrows || product.Status == "borrowed")
+                                            {
+                                                statusClass = "badge-danger";
+                                                statusIcon = "fa-hand-holding";
+                                                statusText = "Not Return Yet";
+                                            }
+                                            else if (product.Status == "available")
+                                            {
+                                                statusClass = "badge-success";
+                                                statusIcon = "fa-check-circle";
+                                                statusText = "Available";
+                                            }
+                                        }
+                                        @{
+                                            var chipStatus = statusText.ToLower().Replace(" ", "-");
+                                            if (chipStatus.Contains("available")) chipStatus = "available";
+                                            else if (chipStatus.Contains("not-return") || chipStatus.Contains("borrowed")) chipStatus = "overdue";
+                                            else if (chipStatus.Contains("maintenance") || chipStatus.Contains("broken")) chipStatus = "broken";
+                                        }
+                                        <span class="status-chip @chipStatus">
+                                            @statusText
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(product.QrUrl))
+                                        {
+                                            <img src="@product.QrUrl" alt="QR Code" class="qr-code" style="width: 120px; height: 120px; min-width: 120px; min-height: 120px; object-fit: contain; border: 2px solid #e2e8f0; border-radius: 8px; padding: 8px; background: white; cursor: pointer;" onclick="window.open('@product.QrUrl', '_blank')" title="Click to view full size" />
+                                        }
+                                        else
+                                        {
+                                            <span style="color: #999;">No QR</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                            <button type="button" class="btn btn-secondary adjust-btn" onclick="showAdjustModal('@product.Id', '@product.Name', @product.Quantity, @(Model.ActiveBorrowCounts.ContainsKey(product.Id) ? Model.ActiveBorrowCounts[product.Id] : 0))" style="background: transparent; border: 1px solid #e2e8f0; color: #4a5568; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-adjust"></i> <span class="adjust-text">Adjust</span>
+                                            </button>
+                                            <a asp-page="/Admin/Products/Edit" asp-route-id="@product.Id" class="btn btn-secondary edit-btn" style="background: transparent; border: 1px solid #e2e8f0; color: #4a5568; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-edit"></i> <span class="edit-text">Edit</span>
+                                            </a>
+                                            @{
+                                                var activeBorrowsForDelete = Model.ActiveBorrowCounts.ContainsKey(product.Id) ? Model.ActiveBorrowCounts[product.Id] : 0;
+                                            }
+                                            <form method="post" asp-page-handler="Delete" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this product? This will move it to the recycle bin.');">
+                                                <input type="hidden" name="id" value="@product.Id" />
+                                                <button type="submit" class="btn btn-danger delete-btn" style="background: var(--danger); color: white; padding: 0.5rem 1rem; border-radius: 8px; border: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;" @(activeBorrowsForDelete > 0 ? "disabled title='Cannot delete while items are checked out'" : "")>
+                                                    <i class="fas fa-trash"></i> <span class="delete-text">Delete</span>
+                                                </button>
+                                            </form>
+                                            <!-- Kebab menu for mobile -->
+                                            <div class="kebab-menu" style="display: none; position: relative;">
+                                                <button type="button" class="btn btn-secondary" onclick="toggleKebabMenu(this)" style="background: transparent; border: 1px solid #e2e8f0; color: #4a5568; padding: 0.5rem; border-radius: 8px; cursor: pointer;">
+                                                    <i class="fas fa-ellipsis-v"></i>
+                                                </button>
+                                                <div class="kebab-dropdown" style="display: none; position: absolute; right: 0; top: 100%; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 1000; margin-top: 0.25rem; min-width: 150px;">
+                                                    <button type="button" onclick="showAdjustModal('@product.Id', '@product.Name', @product.Quantity, @(Model.ActiveBorrowCounts.ContainsKey(product.Id) ? Model.ActiveBorrowCounts[product.Id] : 0)); toggleKebabMenu(this.closest('.kebab-menu').querySelector('button'));" style="width: 100%; text-align: left; padding: 0.75rem 1rem; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: #4a5568;">
+                                                        <i class="fas fa-adjust"></i> Adjust Stock
+                                                    </button>
+                                                    <a asp-page="/Admin/Products/Edit" asp-route-id="@product.Id" style="width: 100%; text-align: left; padding: 0.75rem 1rem; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: #4a5568; text-decoration: none; border-top: 1px solid #e2e8f0;">
+                                                        <i class="fas fa-edit"></i> Edit
+                                                    </a>
+                                                    <form method="post" asp-page-handler="Delete" style="margin: 0;" onsubmit="return validateDelete('@product.Id', @product.Quantity, @(Model.ActiveBorrowCounts.ContainsKey(product.Id) ? Model.ActiveBorrowCounts[product.Id] : 0));">
+                                                        <input type="hidden" name="id" value="@product.Id" />
+                                                        <button type="submit" style="width: 100%; text-align: left; padding: 0.75rem 1rem; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; color: var(--danger); text-decoration: none; border-top: 1px solid #e2e8f0;" @(product.Quantity > 0 || (Model.ActiveBorrowCounts.ContainsKey(product.Id) && Model.ActiveBorrowCounts[product.Id] > 0) ? "disabled" : "")>
+                                                            <i class="fas fa-trash"></i> Delete
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    </div>
+                }
+                else
+                {
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-box-open" style="font-size: 3rem; color: #999; margin-bottom: 1rem;"></i>
+                        <p>No products found</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+
+    @Html.AntiForgeryToken()
+
+    <!-- Adjust Stock Modal -->
+    <div id="adjustStockModal" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);">
+        <div class="modal-content" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border-radius: 16px; padding: 2rem; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 80px rgba(0,0,0,0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700; color: #2d3748;">
+                    <i class="fas fa-adjust"></i> Adjust Stock
+                </h2>
+                <button type="button" onclick="closeAdjustModal()" style="background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: #718096; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="margin-bottom: 1.5rem; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid var(--primary);">
+                <div style="font-weight: 600; color: #2d3748; margin-bottom: 0.5rem;">Product: <span id="modalProductName"></span></div>
+                <div style="color: #718096; font-size: 0.9rem;">Current Quantity: <strong id="modalCurrentQty" style="color: #2d3748;"></strong></div>
+                <div id="modalActiveBorrows" style="color: #718096; font-size: 0.9rem; margin-top: 0.25rem;"></div>
+            </div>
+            <form id="adjustStockForm">
+                <input type="hidden" id="modalProductId" />
+                <input type="hidden" id="modalMinQty" />
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.75rem;">
+                        <i class="fas fa-sliders-h"></i> Adjustment Mode
+                    </label>
+                    <div style="display: flex; gap: 1rem;">
+                        <label style="flex: 1; padding: 1rem; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                            <input type="radio" name="adjustMode" value="exact" checked onchange="updateAdjustMode()" style="margin-right: 0.5rem;" />
+                            <strong>Set Exact Quantity</strong>
+                            <div style="font-size: 0.85rem; color: #718096; margin-top: 0.25rem;">Set to a specific number</div>
+                        </label>
+                        <label style="flex: 1; padding: 1rem; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                            <input type="radio" name="adjustMode" value="delta" onchange="updateAdjustMode()" style="margin-right: 0.5rem;" />
+                            <strong>Adjust By Amount</strong>
+                            <div style="font-size: 0.85rem; color: #718096; margin-top: 0.25rem;">Add or subtract</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="exactMode" style="margin-bottom: 1.5rem;">
+                    <label for="newQuantity" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.5rem;">
+                        New Quantity <span style="color: var(--danger);">*</span>
+                    </label>
+                    <input type="number" id="newQuantity" min="0" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;" oninput="updatePreview()" />
+                </div>
+
+                <div id="deltaMode" style="margin-bottom: 1.5rem; display: none;">
+                    <label for="deltaAmount" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.5rem;">
+                        Change By <span style="color: var(--danger);">*</span>
+                    </label>
+                    <input type="number" id="deltaAmount" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;" placeholder="e.g., -5 or +3" oninput="updatePreview()" />
+                    <div style="font-size: 0.85rem; color: #718096; margin-top: 0.5rem;">
+                        <i class="fas fa-info-circle"></i> Use negative numbers to decrease, positive to increase
+                    </div>
+                </div>
+
+                <div id="preview" style="margin-bottom: 1.5rem; padding: 1rem; background: #eef2ff; border-radius: 8px; border-left: 4px solid var(--primary);">
+                    <div style="font-weight: 600; color: #2d3748;">
+                        <span id="previewText">Current: <span id="previewCurrent"></span> → New: <span id="previewNew"></span></span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="adjustReason" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.5rem;">
+                        Reason <span style="color: var(--danger);">*</span>
+                    </label>
+                    <textarea id="adjustReason" rows="2" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; resize: vertical;" placeholder="Enter reason for stock adjustment..."></textarea>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="adjustReference" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.5rem;">
+                        Reference (Optional)
+                    </label>
+                    <input type="text" id="adjustReference" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;" placeholder="e.g., Ticket #12345, DR #67890" />
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="adjustAttachment" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.5rem;">
+                        Attachment (Optional)
+                    </label>
+                    <input type="file" id="adjustAttachment" accept="image/*,.pdf" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;" />
+                    <div style="font-size: 0.85rem; color: #718096; margin-top: 0.5rem;">
+                        <i class="fas fa-info-circle"></i> Upload image or PDF (max 2MB)
+                    </div>
+                    <div id="attachmentPreview" style="margin-top: 0.5rem; display: none;">
+                        <img id="attachmentPreviewImg" src="" alt="Preview" style="max-width: 200px; max-height: 150px; border-radius: 8px; border: 1px solid #e2e8f0;" />
+                        <div id="attachmentPreviewName" style="font-size: 0.85rem; color: #718096; margin-top: 0.25rem;"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" onclick="closeAdjustModal()" class="btn btn-secondary" style="background: transparent; border: 1px solid #e2e8f0; color: #4a5568; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" style="background: var(--primary); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">
+                        <i class="fas fa-save"></i> Update Stock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" style="display: none; position: fixed; bottom: 2rem; right: 2rem; background: white; border-radius: 12px; padding: 1rem 1.5rem; box-shadow: 0 10px 40px rgba(0,0,0,0.2); z-index: 10001; min-width: 300px; border-left: 4px solid var(--primary);">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div>
+                <div style="font-weight: 600; color: #2d3748; margin-bottom: 0.25rem;" id="toastMessage"></div>
+                <button id="toastUndo" onclick="undoLastAdjustment()" style="background: transparent; border: none; color: var(--primary); font-weight: 600; cursor: pointer; font-size: 0.9rem; padding: 0; text-decoration: underline; display: none;">
+                    Undo
+                </button>
+            </div>
+            <button onclick="closeToast()" style="background: transparent; border: none; color: #718096; cursor: pointer; font-size: 1.25rem;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let lastAdjustment = null;
+        let undoTimeout = null;
+
+        function handleInlineAdjust(productId, delta) {
+            const control = document.querySelector(`[data-product-id="${productId}"]`);
+            const currentQty = parseInt(control.dataset.currentQty);
+            const activeBorrows = parseInt(control.dataset.activeBorrows || 0);
+            const newQty = currentQty + delta;
+
+            // Rule: abs(delta) must be ≤ 2
+            if (Math.abs(delta) > 2) {
+                showAdjustModal(productId, '', currentQty, activeBorrows);
+                return;
+            }
+
+            // Rule: Must not reduce below activeBorrowCount
+            if (newQty < activeBorrows) {
+                showError(`Cannot set below ${activeBorrows} while ${activeBorrows} item(s) are checked out.`);
+                return;
+            }
+
+            // Rule: If crossing 0 and there are active borrows, require modal
+            if ((currentQty > 0 && newQty <= 0) || (currentQty === 0 && newQty > 0)) {
+                if (activeBorrows > 0) {
+                    showAdjustModal(productId, '', currentQty, activeBorrows);
+                    return;
+                }
+                // Allow crossing 0 if no active borrows
+            }
+
+            if (newQty < 0) {
+                showError('Quantity cannot be negative');
+                return;
+            }
+
+            // Rule: If there are active borrows, require modal
+            if (activeBorrows > 0) {
+                showAdjustModal(productId, '', currentQty, activeBorrows);
+                return;
+            }
+
+            // Store for undo
+            lastAdjustment = { productId, oldQty: currentQty, newQty, delta };
+
+            // Optimistic update
+            control.dataset.currentQty = newQty;
+            control.querySelector('.qty-value').textContent = newQty;
+            updateQtyButtons(control, newQty, activeBorrows);
+
+            // Send AJAX request
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            fetch('/Admin/Inventory?handler=AdjustQuantity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': token
+                },
+                body: new URLSearchParams({
+                    __RequestVerificationToken: token,
+                    productId: productId,
+                    newQuantity: newQty,
+                    reason: `Quick adjust: ${delta > 0 ? '+' : ''}${delta}`,
+                    isInline: 'true'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`Stock updated to ${data.newQuantity}`, true);
+                    control.dataset.currentQty = data.newQuantity;
+                    control.querySelector('.qty-value').textContent = data.newQuantity;
+                    
+                    // Update undo timeout (10 seconds)
+                    if (undoTimeout) clearTimeout(undoTimeout);
+                    undoTimeout = setTimeout(() => {
+                        lastAdjustment = null;
+                        closeToast();
+                    }, 10000);
+                } else {
+                    // Revert optimistic update
+                    control.dataset.currentQty = currentQty;
+                    control.querySelector('.qty-value').textContent = currentQty;
+                    updateQtyButtons(control, currentQty, activeBorrows);
+                    
+                    if (data.requiresRefresh) {
+                        // Concurrency conflict - reload row
+                        location.reload();
+                    } else {
+                        showError(data.error || 'Failed to update stock');
+                    }
+                }
+            })
+            .catch(error => {
+                // Revert optimistic update
+                control.dataset.currentQty = currentQty;
+                control.querySelector('.qty-value').textContent = currentQty;
+                updateQtyButtons(control, currentQty, activeBorrows);
+                showError('Network error. Please try again.');
+            });
+        }
+
+        function updateQtyButtons(control, qty, activeBorrows) {
+            const decreaseBtn = control.querySelector('.qty-decrease');
+            // Only disable if reducing would go below active borrows
+            decreaseBtn.disabled = qty <= activeBorrows;
+            decreaseBtn.style.opacity = decreaseBtn.disabled ? '0.5' : '1';
+            decreaseBtn.style.cursor = decreaseBtn.disabled ? 'not-allowed' : 'pointer';
+        }
+
+        function showAdjustModal(productId, productName, currentQty, activeBorrows) {
+            // Get product name if not provided
+            if (!productName) {
+                const row = document.querySelector(`[data-product-id="${productId}"]`)?.closest('tr');
+                if (row) {
+                    const nameCell = row.querySelector('td:nth-child(2) strong');
+                    productName = nameCell ? nameCell.textContent : 'Product';
+                }
+            }
+
+            document.getElementById('modalProductId').value = productId;
+            document.getElementById('modalProductName').textContent = productName;
+            document.getElementById('modalCurrentQty').textContent = currentQty;
+            document.getElementById('modalMinQty').value = Math.max(0, activeBorrows);
+            document.getElementById('newQuantity').value = currentQty;
+            document.getElementById('deltaAmount').value = '';
+            document.getElementById('adjustReason').value = '';
+            document.getElementById('adjustReference').value = '';
+            document.getElementById('adjustAttachment').value = '';
+            document.getElementById('attachmentPreview').style.display = 'none';
+            
+            if (activeBorrows > 0) {
+                document.getElementById('modalActiveBorrows').innerHTML = 
+                    `<span style="color: var(--warning);"><i class="fas fa-exclamation-triangle"></i> ${activeBorrows} item(s) currently checked out (minimum: ${activeBorrows})</span>`;
+            } else {
+                document.getElementById('modalActiveBorrows').innerHTML = '';
+            }
+            
+            updatePreview();
+            document.getElementById('adjustStockModal').style.display = 'block';
+        }
+
+        // Handle attachment preview
+        document.getElementById('adjustAttachment')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    showError('File size must be less than 2MB');
+                    e.target.value = '';
+                    return;
+                }
+
+                const preview = document.getElementById('attachmentPreview');
+                const previewImg = document.getElementById('attachmentPreviewImg');
+                const previewName = document.getElementById('attachmentPreviewName');
+
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImg.src = e.target.result;
+                        preview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewImg.style.display = 'none';
+                    preview.style.display = 'block';
+                }
+                previewName.textContent = file.name;
+            }
+        });
+
+        function closeAdjustModal() {
+            document.getElementById('adjustStockModal').style.display = 'none';
+        }
+
+        function updateAdjustMode() {
+            const mode = document.querySelector('input[name="adjustMode"]:checked').value;
+            document.getElementById('exactMode').style.display = mode === 'exact' ? 'block' : 'none';
+            document.getElementById('deltaMode').style.display = mode === 'delta' ? 'block' : 'none';
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const currentQty = parseInt(document.getElementById('modalCurrentQty').textContent);
+            const mode = document.querySelector('input[name="adjustMode"]:checked').value;
+            let newQty = currentQty;
+
+            if (mode === 'exact') {
+                newQty = parseInt(document.getElementById('newQuantity').value) || currentQty;
+            } else {
+                const delta = parseInt(document.getElementById('deltaAmount').value) || 0;
+                newQty = currentQty + delta;
+            }
+
+            document.getElementById('previewCurrent').textContent = currentQty;
+            document.getElementById('previewNew').textContent = newQty;
+            
+            const preview = document.getElementById('preview');
+            const delta = newQty - currentQty;
+            
+            if (newQty < 0) {
+                preview.style.background = '#fee2e2';
+                preview.style.borderLeftColor = 'var(--danger)';
+                preview.querySelector('#previewText').innerHTML = 
+                    '<span style="color: var(--danger);">Invalid: Quantity cannot be negative</span>';
+            } else if (delta > 0) {
+                // Incrementing - Green
+                preview.style.background = '#d1fae5';
+                preview.style.borderLeftColor = '#10b981';
+                preview.querySelector('#previewText').innerHTML = 
+                    `<span style="color: #065f46;">Current: <strong>${currentQty}</strong> → New: <strong>${newQty}</strong> (+${delta})</span>`;
+            } else if (delta < 0) {
+                // Decrementing - Red
+                preview.style.background = '#fee2e2';
+                preview.style.borderLeftColor = '#ef4444';
+                preview.querySelector('#previewText').innerHTML = 
+                    `<span style="color: #991b1b;">Current: <strong>${currentQty}</strong> → New: <strong>${newQty}</strong> (${delta})</span>`;
+            } else {
+                // No change - Neutral
+                preview.style.background = '#eef2ff';
+                preview.style.borderLeftColor = 'var(--primary)';
+                preview.querySelector('#previewText').innerHTML = 
+                    `Current: <strong>${currentQty}</strong> → New: <strong>${newQty}</strong> (no change)`;
+            }
+        }
+
+        document.getElementById('adjustStockForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const productId = document.getElementById('modalProductId').value;
+            const mode = document.querySelector('input[name="adjustMode"]:checked').value;
+            const currentQty = parseInt(document.getElementById('modalCurrentQty').textContent);
+            const reason = document.getElementById('adjustReason').value.trim();
+            const reference = document.getElementById('adjustReference').value.trim();
+            let newQty = currentQty;
+
+            // Validate reason is required
+            if (!reason) {
+                showError('Reason is required for stock adjustments');
+                document.getElementById('adjustReason').focus();
+                return;
+            }
+
+            if (mode === 'exact') {
+                newQty = parseInt(document.getElementById('newQuantity').value);
+            } else {
+                const delta = parseInt(document.getElementById('deltaAmount').value);
+                newQty = currentQty + delta;
+            }
+
+            if (isNaN(newQty)) {
+                showError('Please enter a valid quantity');
+                return;
+            }
+
+            if (newQty < 0) {
+                showError('Quantity cannot be negative');
+                return;
+            }
+
+            const minQty = parseInt(document.getElementById('modalMinQty').value);
+            if (newQty < minQty) {
+                showError(`Cannot set below ${minQty} while ${minQty} item(s) are checked out.`);
+                return;
+            }
+
+            // Handle file upload if present
+            const attachmentFile = document.getElementById('adjustAttachment').files[0];
+            let attachmentUrl = null;
+            
+            if (attachmentFile) {
+                // For now, we'll just store the filename - in production, upload to storage first
+                // This is a placeholder - you'd need to implement actual file upload
+                attachmentUrl = attachmentFile.name;
+            }
+
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            try {
+                const response = await fetch('/Admin/Inventory?handler=AdjustQuantity', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': token
+                    },
+                    body: new URLSearchParams({
+                        __RequestVerificationToken: token,
+                        productId: productId,
+                        newQuantity: newQty,
+                        reason: reason,
+                        reference: reference || '',
+                        isInline: 'false',
+                        attachmentUrl: attachmentUrl || ''
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    // Update UI
+                    const control = document.querySelector(`[data-product-id="${productId}"]`);
+                    if (control) {
+                        control.dataset.currentQty = data.newQuantity;
+                        control.querySelector('.qty-value').textContent = data.newQuantity;
+                        const activeBorrows = parseInt(control.dataset.activeBorrows || 0);
+                        updateQtyButtons(control, data.newQuantity, activeBorrows);
+                    }
+                    
+                    closeAdjustModal();
+                    showToast(`Stock updated to ${data.newQuantity}`, false);
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    if (data.requiresRefresh) {
+                        // Concurrency conflict
+                        alert('Quantity changed by another admin—refreshed.');
+                        location.reload();
+                    } else {
+                        showError(data.error || 'Failed to update stock');
+                    }
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+            }
+        });
+
+        function showToast(message, showUndo) {
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastUndo').style.display = showUndo ? 'block' : 'none';
+            document.getElementById('toast').style.display = 'block';
+        }
+
+        function closeToast() {
+            document.getElementById('toast').style.display = 'none';
+            if (undoTimeout) {
+                clearTimeout(undoTimeout);
+                undoTimeout = null;
+            }
+        }
+
+        function undoLastAdjustment() {
+            if (!lastAdjustment) return;
+
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            fetch('/Admin/Inventory?handler=AdjustQuantity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': token
+                },
+                body: new URLSearchParams({
+                    __RequestVerificationToken: token,
+                    productId: lastAdjustment.productId,
+                    newQuantity: lastAdjustment.oldQty,
+                    reason: `Undo: Reverted to previous quantity (was ${lastAdjustment.newQty})`,
+                    isInline: 'true'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const control = document.querySelector(`[data-product-id="${lastAdjustment.productId}"]`);
+                    if (control) {
+                        control.dataset.currentQty = data.newQuantity;
+                        control.querySelector('.qty-value').textContent = data.newQuantity;
+                        const activeBorrows = parseInt(control.dataset.activeBorrows || 0);
+                        updateQtyButtons(control, data.newQuantity, activeBorrows);
+                    }
+                    showToast('Stock adjustment reverted', false);
+                    lastAdjustment = null;
+                    setTimeout(() => closeToast(), 2000);
+                } else {
+                    if (data.requiresRefresh) {
+                        location.reload();
+                    } else {
+                        showError(data.error || 'Failed to undo adjustment');
+                    }
+                }
+            })
+            .catch(error => {
+                showError('Network error. Please try again.');
+            });
+
+            closeToast();
+        }
+
+        function validateDelete(productId, quantity, activeBorrows) {
+            // Only prevent deletion if there are active borrows
+            if (activeBorrows > 0) {
+                alert(`Cannot delete product while ${activeBorrows} item(s) are checked out.`);
+                return false;
+            }
+            return confirm('Are you sure you want to delete this product? This will move it to the recycle bin.');
+        }
+
+        function showError(message) {
+            alert(message); // Simple alert for now, can be enhanced with toast
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('adjustStockModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAdjustModal();
+            }
+        });
+
+        // Keyboard navigation for quantity cells
+        document.querySelectorAll('.quantity-control').forEach(control => {
+            control.setAttribute('tabindex', '0');
+            control.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    const productId = this.dataset.productId;
+                    handleInlineAdjust(productId, -1);
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    const productId = this.dataset.productId;
+                    handleInlineAdjust(productId, 1);
+                }
+            });
+        });
+
+        // Initialize button states
+        document.querySelectorAll('.quantity-control').forEach(control => {
+            const qty = parseInt(control.dataset.currentQty);
+            const activeBorrows = parseInt(control.dataset.activeBorrows || 0);
+            updateQtyButtons(control, qty, activeBorrows);
+        });
+
+        function toggleKebabMenu(btn) {
+            const menu = btn.closest('.kebab-menu');
+            const dropdown = menu.querySelector('.kebab-dropdown');
+            const isOpen = dropdown.style.display === 'block';
+            
+            // Close all other menus
+            document.querySelectorAll('.kebab-dropdown').forEach(d => d.style.display = 'none');
+            
+            dropdown.style.display = isOpen ? 'none' : 'block';
+        }
+
+        // Close kebab menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.kebab-menu')) {
+                document.querySelectorAll('.kebab-dropdown').forEach(d => d.style.display = 'none');
+            }
+        });
+
+        // Search functionality
+        function applyFilters() {
+            const searchQuery = document.getElementById('searchInput').value.trim();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            
+            document.getElementById('hiddenSearchQuery').value = searchQuery;
+            document.getElementById('hiddenCategoryFilter').value = categoryFilter;
+            document.getElementById('filterForm').submit();
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('searchInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                applyFilters();
+            }
+        });
+
+        // Pre-fill search input if there's a search query
+        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+        {
+            <text>
+            document.getElementById('searchInput').value = '@Model.SearchQuery';
+            </text>
+        }
+    </script>
+</body>
+</html>
+

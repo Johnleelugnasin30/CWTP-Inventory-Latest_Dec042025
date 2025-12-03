@@ -1,0 +1,228 @@
+﻿@page
+@model NoSQlICTinventory.Pages.RegisterModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Create Account - CWTP Asset Inventory";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/shared.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cwtp-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mobile-responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-fixes.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="animated-background"></div>
+    <div class="background-overlay"></div>
+
+    <div class="login-container">
+        <!-- Left Panel - Branding -->
+        <div class="login-branding">
+            <div class="branding-content">
+                <div class="cwtp-logo-large">
+                    <img src="~/images/sCWtp (1).jpg" alt="CWTP Logo">
+                </div>
+                <h1 class="branding-title">CWTP Asset Inventory</h1>
+                <p class="branding-subtitle">Companion With The Poor</p>
+
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-halved"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>Secure Access</h4>
+                            <p>Multi-layer authentication with OTP verification</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>QR Code Tracking</h4>
+                            <p>Advanced asset management with QR technology</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>Real-time Monitoring</h4>
+                            <p>Track assets and requests in real-time</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-users-gear"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>User Management</h4>
+                            <p>Comprehensive user and role management system</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Registration Form -->
+        <div class="login-form-container">
+            <div class="login-form-wrapper">
+                <div class="form-header">
+                    <h1>Create Account</h1>
+                    <p>Join CWTP Asset Inventory System</p>
+                </div>
+            <div class="header">
+                <div class="logo-container">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h1>Create Account</h1>
+                <p>Join CWTP Asset Inventory System</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> @Model.SuccessMessage
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+                </div>
+            }
+
+                <form method="post" autocomplete="off" id="registrationForm">
+                    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+                    {
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i> @Model.SuccessMessage
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+                        </div>
+                    }
+
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email Address</label>
+                        <input asp-for="Input.Email" type="email" placeholder="name@example.com" autocomplete="off" />
+                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <div style="position: relative;">
+                            <input asp-for="Input.Password" type="password" id="password" placeholder="Enter your password" autocomplete="new-password" style="padding-right: 3rem;" />
+                            <button type="button" onclick="togglePassword('password', this)" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Confirm Password</label>
+                        <div style="position: relative;">
+                            <input asp-for="Input.ConfirmPassword" type="password" id="confirmPassword" placeholder="Confirm your password" autocomplete="new-password" style="padding-right: 3rem;" />
+                            <button type="button" onclick="togglePassword('confirmPassword', this)" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> First Name</label>
+                        <input asp-for="Input.FirstName" type="text" placeholder="Enter your first name" autocomplete="given-name" required />
+                        <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Last Name</label>
+                        <input asp-for="Input.LastName" type="text" placeholder="Enter your last name" autocomplete="family-name" required />
+                        <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user-circle"></i> Nickname (Optional)</label>
+                        <input asp-for="Input.Nickname" type="text" placeholder="Enter your nickname" autocomplete="off" />
+                        <span asp-validation-for="Input.Nickname" class="text-danger"></span>
+                        <small style="display: block; margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.85rem;">
+                            <i class="fas fa-info-circle"></i> This will be displayed in your welcome message
+                        </small>
+                    </div>
+
+                    <button type="submit" class="submit-button">
+                        <span class="btn-text"><i class="fas fa-user-plus"></i> Create Account</span>
+                    </button>
+
+                    <div class="form-links">
+                        <a asp-page="/Account/Login"><i class="fas fa-arrow-left"></i> Back to Login</a>
+                    </div>
+                </form>
+
+                <div class="back-home">
+                    <a asp-page="/Index">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Add floating label effect
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.form-group input').forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', () => {
+                    if (!input.value) {
+                        input.parentElement.classList.remove('focused');
+                    }
+                });
+                if (input.value) {
+                    input.parentElement.classList.add('focused');
+                }
+            });
+        });
+    </script>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+</body>
+</html>

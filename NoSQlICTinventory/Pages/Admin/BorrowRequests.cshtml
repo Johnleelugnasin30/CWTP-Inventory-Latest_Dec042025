@@ -1,0 +1,979 @@
+@page
+@using System.Linq
+@model NoSQlICTinventory.Pages.Admin.BorrowRequestsModel
+@{
+    ViewData["Title"] = "Borrowing Requests";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borrow and Return Requests - CWTP Asset Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cwtp-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/borrow-requests.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/text-color-fix.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/font-consistency.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mobile-responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-fixes.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+    <script src="~/js/mobile-sidebar.js" asp-append-version="true"></script>
+    
+    <!-- Early Theme Initialization - Prevents Flash -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('theme');
+            const theme = (saved === 'light' || saved === 'dark') ? saved : 'light';
+            const html = document.documentElement;
+            html.setAttribute('data-theme', theme);
+            if (theme === 'dark') {
+                html.classList.add('theme-dark');
+            }
+        })();
+    </script>
+    
+    <script src="~/js/theme-toggle.js" asp-append-version="true"></script>
+    <style>
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -2;
+            background: linear-gradient(135deg, #fdf2f4 0%, #fef9e7 25%, #f0fdf4 50%, #eff6ff 75%, #fdf2f8 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 20% 20%, rgba(128, 0, 32, 0.06) 0%, transparent 50%), 
+                        radial-gradient(ellipse at 80% 80%, rgba(34, 139, 34, 0.06) 0%, transparent 50%), 
+                        radial-gradient(ellipse at 40% 60%, rgba(255, 215, 0, 0.04) 0%, transparent 50%);
+            animation: overlayPulse 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        body {
+            position: relative;
+        }
+        
+        body.dark-mode {
+            background: var(--bg, #0b1220) !important;
+        }
+        
+        body.dark-mode::before,
+        body.dark-mode::after {
+            display: none;
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        body.dark-mode .main-content {
+            background: var(--bg, #0b1220);
+        }
+        
+        body.dark-mode .data-card {
+            background: var(--surface, #0f172a);
+            border: 1px solid var(--border, #243043);
+            box-shadow: none;
+        }
+        
+        body.dark-mode .data-card-body {
+            background: var(--surface, #0f172a);
+            color: var(--text, #e5e7eb);
+        }
+        
+        body.dark-mode .data-table {
+            background: var(--surface, #0f172a);
+            color: var(--text, #e5e7eb);
+        }
+        
+        body.dark-mode .data-table thead {
+            background: var(--panel, #111827);
+        }
+        
+        body.dark-mode .data-table th {
+            color: var(--text, #e5e7eb);
+            border-bottom: 1px solid var(--border, #243043);
+        }
+        
+        body.dark-mode .data-table td {
+            color: var(--text, #e5e7eb);
+            border-bottom: 1px solid var(--border, #243043);
+        }
+        
+        body.dark-mode .data-table tbody tr:hover {
+            background: var(--panel, #111827);
+        }
+
+        .data-card-header {
+            background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark)) !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 4s infinite;
+        }
+
+        @@keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .data-card-title {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    @{
+        var userRole = User.FindFirst("role")?.Value ?? "";
+    }
+    @{
+        var isSuperAdmin = string.Equals(userRole == "admin" ? User.Identity?.Name ?? "" : "", "admin", StringComparison.OrdinalIgnoreCase);
+    }
+    @if (userRole == "editor")
+    {
+        @await Html.PartialAsync("_EditorSidebar")
+    }
+    else
+    {
+        @await Html.PartialAsync("_AdminSidebar")
+    }
+
+    <main class="main-content">
+        @Html.AntiForgeryToken()
+        <div class="breadcrumb">
+            <a href="/Admin/Dashboard"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Borrow and Return Requests</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> @Model.Message
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+            </div>
+        }
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-card-header">
+                    <div>
+                        <div class="kpi-card-title"><i class="fas fa-hand-holding"></i> Total Requests</div>
+                        <div class="kpi-card-value">@Model.Requests.Count</div>
+                        <div class="kpi-card-change">
+                            <i class="fas fa-minus"></i> All time
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-card-header">
+                    <div>
+                        <div class="kpi-card-title"><i class="fas fa-clock"></i> Pending</div>
+                        <div class="kpi-card-value">@Model.PendingRequests.Count</div>
+                        <div class="kpi-card-change">
+                            <i class="fas fa-exclamation-triangle"></i> Requires action
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-card-header">
+                    <div>
+                        <div class="kpi-card-title"><i class="fas fa-check-circle"></i> Approved</div>
+                        <div class="kpi-card-value">@Model.Requests.Count(r => r.Status == "approved")</div>
+                        <div class="kpi-card-change">
+                            <i class="fas fa-check"></i> Completed
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-card-header">
+                    <div>
+                        <div class="kpi-card-title"><i class="fas fa-times-circle"></i> Rejected</div>
+                        <div class="kpi-card-value">@Model.Requests.Count(r => r.Status == "rejected")</div>
+                        <div class="kpi-card-change">
+                            <i class="fas fa-times"></i> Declined
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <div class="data-card-header" style="color: #ffffff;">
+                <div class="data-card-title" style="color: #ffffff;">
+                    <i class="fas fa-hand-holding"></i> All Borrowing Requests
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    @if (Model.IsSuperAdmin)
+                    {
+                        <a asp-page-handler="ExportCsv" class="btn btn-sm" style="background: var(--primary); color: white; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem;">
+                            <i class="fas fa-file-csv"></i> Export CSV
+                        </a>
+                        <form method="post" asp-page-handler="DeleteSelected" id="deleteForm" style="display: none;">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete the selected transactions? This action cannot be undone.');">
+                                <i class="fas fa-trash"></i> Delete Selected (<span id="selectedCount">0</span>)
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+            <div class="data-card-body">
+                @if (Model.Requests.Any())
+                {
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    @if (Model.IsSuperAdmin)
+                                    {
+                                        <th style="width: 50px;">
+                                            <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)" />
+                                        </th>
+                                    }
+                                    <th><i class="fas fa-user"></i> User</th>
+                                    <th><i class="fas fa-box"></i> Product</th>
+                                    <th><i class="fas fa-comment-alt"></i> Reason</th>
+                                    <th><i class="fas fa-info-circle"></i> Status</th>
+                                    <th><i class="fas fa-calendar"></i> Requested Date</th>
+                                    <th><i class="fas fa-calendar-check"></i> Borrow Date</th>
+                                    <th><i class="fas fa-calendar-times"></i> Due Date</th>
+                                    <th><i class="fas fa-calendar-alt"></i> Return Date</th>
+                                    <th><i class="fas fa-cogs"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var request in Model.Requests.OrderByDescending(r => r.RequestedAt.ToDateTime()))
+                                {
+                                    var requestStatusLower = request.Status?.ToLower() ?? "";
+                                    var isPending = requestStatusLower == "pending";
+                                    <tr data-request-id="@request.Id" style="@(isPending ? "background: rgba(240, 147, 251, 0.05);" : "")">
+                                        @if (Model.IsSuperAdmin)
+                                        {
+                                            <td>
+                                                <input type="checkbox" class="request-checkbox" value="@request.Id" onchange="updateDeleteButton()" />
+                                            </td>
+                                        }
+                                        <td>
+                                            @{
+                                                var borrower = !string.IsNullOrEmpty(request.UserId) && Model.UserLookup.ContainsKey(request.UserId)
+                                                    ? Model.UserLookup[request.UserId]
+                                                    : null;
+                                                var displayName = borrower?.FullName ?? request.UserEmail;
+                                                var displayInitial = !string.IsNullOrEmpty(displayName) ? displayName.Substring(0, 1).ToUpper() : "?";
+                                            }
+                                            <div class="user-info">
+                                                <div class="user-avatar">
+                                                    @displayInitial
+                                                </div>
+                                                <span class="user-email" title="@request.UserEmail">@displayName</span>
+                                            </div>
+                                        </td>
+                                        <td><strong>@request.ProductName</strong></td>
+                                        <td>
+                                            @if (requestStatusLower == "rejected")
+                                            {
+                                                <span class="reason-text" title="@(string.IsNullOrEmpty(request.RejectionReason) ? "No reason provided" : request.RejectionReason)">
+                                                    @(string.IsNullOrEmpty(request.RejectionReason) ? "No reason provided" : request.RejectionReason)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="reason-text" title="@(string.IsNullOrEmpty(request.Reason) ? "No reason provided" : request.Reason)">
+                                                    @(string.IsNullOrEmpty(request.Reason) ? "No reason provided" : request.Reason)
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @{
+                                                var chipClass = "status-chip ";
+                                                if (requestStatusLower == "approved") chipClass += "approved";
+                                                else if (requestStatusLower == "pending") chipClass += "pending";
+                                                else if (requestStatusLower == "return_requested") chipClass += "return-requested";
+                                                else if (requestStatusLower == "rejected" || requestStatusLower == "denied") chipClass += "denied";
+                                                else if (requestStatusLower == "returned") chipClass += "returned";
+                                                else chipClass += "pending";
+                                                
+                                                var statusLabel = requestStatusLower == "return_requested" ? "Returning" : 
+                                                                   requestStatusLower == "approved" ? "Approved" :
+                                                                   (requestStatusLower == "rejected" || requestStatusLower == "denied") ? "Denied" :
+                                                                   requestStatusLower == "returned" ? "Returned" :
+                                                                   "Pending";
+                                            }
+                                            <span class="@chipClass" data-status="@requestStatusLower">@statusLabel</span>
+                                        </td>
+                                        <td>@request.RequestedAt.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy HH:mm")</td>
+                                        <td>
+                                            @if (request.BorrowDate != null)
+                                            {
+                                                @request.BorrowDate.Value.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy HH:mm")
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #a0aec0;">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (request.DueDate != null)
+                                            {
+                                                var dueDate = request.DueDate.Value.ToDateTime().ToLocalTime();
+                                                var daysUntilDue = (dueDate - DateTime.Now).Days;
+                                                <span style="@(daysUntilDue <= 1 ? "color: #dc3545; font-weight: bold;" : daysUntilDue <= 3 ? "color: #ffc107; font-weight: bold;" : "")">
+                                                    @dueDate.ToString("MMM dd, yyyy HH:mm")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #a0aec0;">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (request.ReturnDate != null)
+                                            {
+                                                @request.ReturnDate.Value.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy HH:mm")
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #a0aec0;">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons" data-request-id="@request.Id">
+                                                @if (isPending)
+                                                {
+                                                    <button type="button" onclick="handleApprove('@request.Id')" class="btn btn-sm btn-success action-btn" title="Approve" data-action="approve">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button type="button" onclick="handleReject('@request.Id')" class="btn btn-sm btn-danger action-btn" title="Deny" data-action="reject">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                }
+                                                else if (requestStatusLower == "return_requested")
+                                                {
+                                                    <form method="post" asp-page-handler="ProcessReturn" style="display: inline;" onsubmit="return confirm('Process return for this item? This will update the stock and mark the item as returned.');">
+                                                        <input type="hidden" name="requestId" value="@request.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-success" title="Process Return">
+                                                            <i class="fas fa-undo"></i> Process Return
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    @* No buttons for approved, denied, or returned *@
+                                                    <span class="action-status-muted">-</span>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                        <div class="empty-state-title">No Borrowing Requests</div>
+                        <div class="empty-state-text">No borrowing requests have been submitted yet.</div>
+                    </div>
+                }
+            </div>
+            <div class="chart-card-footer">
+                <i class="fas fa-clock"></i>
+                <span>Updated @DateTime.Now.ToString("MMM dd, yyyy HH:mm")</span>
+            </div>
+        </div>
+    </main>
+
+    @Html.AntiForgeryToken()
+    
+    <!-- Modals - Moved outside table/card structure for proper full-page overlay -->
+    @foreach (var request in Model.Requests.OrderByDescending(r => r.RequestedAt.ToDateTime()))
+    {
+        <div id="approveModal_@request.Id" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); overflow-y: auto;">
+            <div class="modal-content" style="position: relative; background: white; margin: 5% auto; padding: 2rem; border-radius: 16px; max-width: 600px; width: 90%; box-shadow: 0 25px 80px rgba(0,0,0,0.5);">
+                <button type="button" onclick="closeApproveModal('@request.Id')" class="modal-close" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: #718096; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s;">&times;</button>
+                <h3 class="modal-title" style="margin-bottom: 1.5rem; font-size: 1.5rem; font-weight: 700; color: #2d3748;">
+                    <i class="fas fa-check-circle"></i> Approve Request
+                </h3>
+                <form method="post" asp-page-handler="Approve" id="approveForm_@request.Id">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="requestId" value="@request.Id" />
+                    @if (request.FromDate != null && request.ToDate != null)
+                    {
+                        var fromDate = request.FromDate.Value.ToDateTime().ToLocalTime();
+                        var toDate = request.ToDate.Value.ToDateTime().ToLocalTime();
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label class="form-label" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.5rem;">Requested From:</label>
+                            <div class="form-control" style="background: #f7fafc; border: 2px solid #e2e8f0; padding: 0.75rem; border-radius: 8px;">
+                                <strong>@fromDate.ToString("MMM dd, yyyy HH:mm")</strong>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label class="form-label" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.5rem;">Requested To:</label>
+                            <div class="form-control" style="background: #f7fafc; border: 2px solid #e2e8f0; padding: 0.75rem; border-radius: 8px;">
+                                <strong>@toDate.ToString("MMM dd, yyyy HH:mm")</strong>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning" style="padding: 1rem; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px; margin-bottom: 1.5rem;">
+                            <i class="fas fa-exclamation-triangle"></i> User has not specified dates. Please ask them to resubmit with dates.
+                        </div>
+                    }
+                    <div class="modal-actions" style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                        <button type="button" onclick="closeApproveModal('@request.Id')" class="btn btn-secondary" style="background: transparent; border: 1px solid #e2e8f0; color: #4a5568; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </button>
+                        @if (request.FromDate != null && request.ToDate != null)
+                        {
+                            <button type="submit" class="btn btn-success" style="background: var(--success, #10b981); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">
+                                <i class="fas fa-check"></i> Approve Request
+                            </button>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div id="rejectModal_@request.Id" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); overflow-y: auto;">
+            <div class="modal-content" style="position: relative; background: white; margin: 5% auto; padding: 2rem; border-radius: 16px; max-width: 600px; width: 90%; box-shadow: 0 25px 80px rgba(0,0,0,0.5);">
+                <button type="button" onclick="closeRejectModal('@request.Id')" class="modal-close" style="position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: #718096; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s;">&times;</button>
+                <h3 class="modal-title" style="margin-bottom: 1.5rem; font-size: 1.5rem; font-weight: 700; color: #2d3748;">
+                    <i class="fas fa-times-circle"></i> Reject Request
+                </h3>
+                <form method="post" asp-page-handler="Reject" id="rejectForm_@request.Id">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="requestId" value="@request.Id" />
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 0.5rem;">Rejection Reason (optional):</label>
+                        <textarea name="RejectionReason" rows="4" class="form-control" placeholder="Enter rejection reason..." style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; resize: vertical;"></textarea>
+                    </div>
+                    <div class="modal-actions" style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                        <button type="button" onclick="closeRejectModal('@request.Id')" class="btn btn-secondary" style="background: transparent; border: 1px solid #e2e8f0; color: #4a5568; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-danger" style="background: var(--danger, #ef4444); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">
+                            <i class="fas fa-times"></i> Reject Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+    <script>
+        const processingRows = new Set();
+        
+        function showApproveModal(requestId) {
+            const modal = document.getElementById('approveModal_' + requestId);
+            if (modal) {
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        function closeApproveModal(requestId) {
+            const modal = document.getElementById('approveModal_' + requestId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+        function showRejectModal(requestId) {
+            const modal = document.getElementById('rejectModal_' + requestId);
+            if (modal) {
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                // Focus on textarea if present
+                const textarea = modal.querySelector('textarea');
+                if (textarea) {
+                    setTimeout(() => textarea.focus(), 100);
+                }
+            }
+        }
+        function closeRejectModal(requestId) {
+            const modal = document.getElementById('rejectModal_' + requestId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+                // Clear form
+                const form = modal.querySelector('form');
+                if (form) {
+                    form.reset();
+                }
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.style.cssText = 'position: fixed; top: 20px; right: 20px; padding: 1rem 1.5rem; border-radius: 8px; z-index: 10000; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.3);';
+            toast.style.background = type === 'success' ? 'var(--success, #10b981)' : 'var(--danger, #ef4444)';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function updateBorrowRow(rowId, payload) {
+            const row = document.querySelector(`tr[data-request-id="${rowId}"]`) || 
+                       Array.from(document.querySelectorAll('tbody tr')).find(tr => 
+                           tr.querySelector(`.action-buttons[data-request-id="${rowId}"]`));
+            if (!row) {
+                console.error('Row not found for request:', rowId);
+                return false;
+            }
+            
+            // Find status cell - it's the 4th column (after checkbox if present, User, Product, Reason)
+            const isSuperAdmin = row.querySelector('input[type="checkbox"]') !== null;
+            // Table structure: [Checkbox?], User, Product, Reason, Status, Requested, Borrow, Due, Return, Actions
+            // Index: 0(checkbox), 1(User), 2(Product), 3(Reason), 4(Status), 5(Requested), 6(Borrow), 7(Due), 8(Return), 9(Actions)
+            // OR: 0(User), 1(Product), 2(Reason), 3(Status), 4(Requested), 5(Borrow), 6(Due), 7(Return), 8(Actions)
+            const statusIndex = isSuperAdmin ? 4 : 3;
+            const borrowIndex = isSuperAdmin ? 6 : 5;
+            const dueIndex = isSuperAdmin ? 7 : 6;
+            
+            const statusCell = row.cells[statusIndex];
+            if (statusCell) {
+                const oldChip = statusCell.querySelector('.status-chip');
+                if (oldChip) {
+                    const statusLower = (payload.status || '').toLowerCase();
+                    let chipClass = 'status-chip ';
+                    if (statusLower === 'approved') chipClass += 'approved';
+                    else if (statusLower === 'pending') chipClass += 'pending';
+                    else if (statusLower === 'return_requested') chipClass += 'return-requested';
+                    else if (statusLower === 'rejected' || statusLower === 'denied') chipClass += 'denied';
+                    else if (statusLower === 'returned') chipClass += 'returned';
+                    else chipClass += 'pending';
+                    
+                    oldChip.className = chipClass;
+                    oldChip.setAttribute('data-status', statusLower);
+                    oldChip.textContent = payload.statusLabel || payload.status || 'Pending';
+                }
+            }
+            
+            // Update dates
+            if (payload.borrowDate && row.cells[borrowIndex]) {
+                const borrowDate = new Date(payload.borrowDate);
+                row.cells[borrowIndex].innerHTML = borrowDate.toLocaleString('en-US', {
+                    month: 'short', day: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
+            if (payload.dueDate && row.cells[dueIndex]) {
+                const dueDate = new Date(payload.dueDate);
+                row.cells[dueIndex].innerHTML = dueDate.toLocaleString('en-US', {
+                    month: 'short', day: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
+            
+            // Update actions column (last cell)
+            const actionsCell = row.cells[row.cells.length - 1];
+            if (actionsCell) {
+                const actionsDiv = actionsCell.querySelector('.action-buttons');
+                if (actionsDiv) {
+                    const statusLower = (payload.status || '').toLowerCase();
+                    if (statusLower === 'approved' || statusLower === 'rejected' || statusLower === 'denied') {
+                        actionsDiv.innerHTML = `<span class="action-status-muted" style="color: #718096; font-size: 0.9rem;">${payload.statusLabel || payload.status}</span>`;
+                    }
+                }
+            }
+            
+            // Remove pending highlight
+            row.style.background = '';
+            
+            // Update KPI counters
+            updateKPICounters();
+            
+            return true;
+        }
+        
+        function updateKPICounters() {
+            // Count statuses from table rows
+            const rows = document.querySelectorAll('tbody tr');
+            let pendingCount = 0;
+            let approvedCount = 0;
+            let rejectedCount = 0;
+            let totalCount = rows.length;
+            
+            rows.forEach(row => {
+                const statusChip = row.querySelector('.status-chip');
+                if (statusChip) {
+                    const status = statusChip.getAttribute('data-status') || statusChip.textContent.toLowerCase().trim();
+                    if (status === 'pending') {
+                        pendingCount++;
+                    } else if (status === 'approved') {
+                        approvedCount++;
+                    } else if (status === 'rejected' || status === 'denied') {
+                        rejectedCount++;
+                    }
+                }
+            });
+            
+            // Update KPI card values - find by icon class in title
+            const kpiCards = document.querySelectorAll('.kpi-card');
+            kpiCards.forEach(card => {
+                const title = card.querySelector('.kpi-card-title');
+                const value = card.querySelector('.kpi-card-value');
+                if (title && value) {
+                    const icon = title.querySelector('i');
+                    if (icon) {
+                        if (icon.classList.contains('fa-clock')) {
+                            value.textContent = pendingCount;
+                        } else if (icon.classList.contains('fa-check-circle')) {
+                            value.textContent = approvedCount;
+                        } else if (icon.classList.contains('fa-times-circle')) {
+                            value.textContent = rejectedCount;
+                        } else if (icon.classList.contains('fa-hand-holding')) {
+                            value.textContent = totalCount;
+                        }
+                    }
+                }
+            });
+        }
+        
+        async function handleApprove(requestId) {
+            // Prevent double submission
+            if (processingRows.has(requestId)) {
+                console.log('Request already processing:', requestId);
+                return;
+            }
+            
+            const row = document.querySelector(`tr[data-request-id="${requestId}"]`) || 
+                       Array.from(document.querySelectorAll('tbody tr')).find(tr => 
+                           tr.querySelector(`.action-buttons[data-request-id="${requestId}"]`));
+            if (!row) {
+                console.error('Row not found for request:', requestId);
+                return;
+            }
+            
+            const actionButtons = row.querySelector('.action-buttons');
+            if (!actionButtons) {
+                console.error('Action buttons not found for request:', requestId);
+                return;
+            }
+            
+            const approveBtn = actionButtons.querySelector('[data-action="approve"]');
+            const rejectBtn = actionButtons.querySelector('[data-action="reject"]');
+            
+            // Immediately disable buttons to prevent double clicks
+            if (approveBtn) {
+                approveBtn.disabled = true;
+                approveBtn.style.pointerEvents = 'none';
+                approveBtn.style.opacity = '0.6';
+            }
+            if (rejectBtn) {
+                rejectBtn.disabled = true;
+                rejectBtn.style.pointerEvents = 'none';
+                rejectBtn.style.opacity = '0.6';
+            }
+            
+            const originalApproveHTML = approveBtn ? approveBtn.innerHTML : '';
+            const originalRejectHTML = rejectBtn ? rejectBtn.innerHTML : '';
+            
+            if (approveBtn) {
+                approveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            }
+            
+            processingRows.add(requestId);
+            
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                if (!token) {
+                    console.error('Anti-forgery token not found');
+                    showToast('Security token missing. Please refresh the page.', 'error');
+                    resetButtons(approveBtn, rejectBtn, originalApproveHTML, originalRejectHTML);
+                    processingRows.delete(requestId);
+                    return;
+                }
+                
+                const formData = new FormData();
+                formData.append('requestId', requestId);
+                formData.append('__RequestVerificationToken', token);
+                
+                const response = await fetch('?handler=Approve', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                const responseData = await response.json().catch(() => null);
+                
+                if (response.ok && responseData && responseData.success === true) {
+                    // Success - update UI immediately
+                    updateBorrowRow(requestId, {
+                        status: responseData.status || 'approved',
+                        statusLabel: responseData.statusLabel || 'Approved',
+                        borrowDate: responseData.borrowDate,
+                        dueDate: responseData.dueDate
+                    });
+                    showToast('Request approved successfully', 'success');
+                    // Reload immediately with cache-busting parameter to force fresh data
+                    location.href = location.pathname + '?refresh=true';
+                } else {
+                    // Error - show message and re-enable buttons
+                    const errorMsg = responseData?.error || responseData?.message || 'Failed to approve request';
+                    console.error('Approve request failed:', errorMsg, responseData);
+                    showToast('Error: ' + errorMsg, 'error');
+                    resetButtons(approveBtn, rejectBtn, originalApproveHTML, originalRejectHTML);
+                }
+            } catch (error) {
+                console.error('Error approving request:', error);
+                showToast('Network error. Please try again.', 'error');
+                resetButtons(approveBtn, rejectBtn, originalApproveHTML, originalRejectHTML);
+            } finally {
+                processingRows.delete(requestId);
+            }
+        }
+        
+        function resetButtons(approveBtn, rejectBtn, originalApproveHTML, originalRejectHTML) {
+            if (approveBtn) {
+                approveBtn.innerHTML = originalApproveHTML;
+                approveBtn.disabled = false;
+                approveBtn.style.pointerEvents = '';
+                approveBtn.style.opacity = '';
+            }
+            if (rejectBtn) {
+                rejectBtn.innerHTML = originalRejectHTML;
+                rejectBtn.disabled = false;
+                rejectBtn.style.pointerEvents = '';
+                rejectBtn.style.opacity = '';
+            }
+        }
+        
+        async function handleReject(requestId) {
+            if (processingRows.has(requestId)) return;
+            
+            const row = Array.from(document.querySelectorAll('tbody tr')).find(tr => 
+                tr.querySelector(`.action-buttons[data-request-id="${requestId}"]`));
+            if (!row) return;
+            
+            const actionButtons = row.querySelector('.action-buttons');
+            if (!actionButtons) return;
+            
+            const approveBtn = actionButtons.querySelector('[data-action="approve"]');
+            const rejectBtn = actionButtons.querySelector('[data-action="reject"]');
+            
+            // Show modal for rejection reason
+            showRejectModal(requestId);
+            
+            // Handle modal form submission
+            const rejectForm = document.getElementById('rejectForm_' + requestId);
+            if (rejectForm) {
+                rejectForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    if (processingRows.has(requestId)) return;
+                    
+                    if (approveBtn) approveBtn.disabled = true;
+                    if (rejectBtn) rejectBtn.disabled = true;
+                    
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    const originalHTML = submitBtn ? submitBtn.innerHTML : '';
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                    }
+                    
+                    processingRows.add(requestId);
+                    
+                    try {
+                        const formData = new FormData(this);
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                        if (!token) {
+                            console.error('Anti-forgery token not found');
+                            showToast('Security token missing. Please refresh the page.', 'error');
+                            if (submitBtn) {
+                                submitBtn.innerHTML = originalHTML;
+                                submitBtn.disabled = false;
+                            }
+                            processingRows.delete(requestId);
+                            if (approveBtn) approveBtn.disabled = false;
+                            if (rejectBtn) rejectBtn.disabled = false;
+                            return;
+                        }
+                        formData.append('__RequestVerificationToken', token);
+                        
+                        const response = await fetch('?handler=Reject', {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+                        
+                        const responseData = await response.json().catch(() => null);
+                        
+                        if (response.ok && responseData && responseData.success === true) {
+                            // Success - close modal and update UI immediately
+                            closeRejectModal(requestId);
+                            updateBorrowRow(requestId, {
+                                status: responseData.status || 'rejected',
+                                statusLabel: responseData.statusLabel || 'Rejected'
+                            });
+                            showToast('Request rejected successfully', 'success');
+                            // Reload immediately with cache-busting parameter to force fresh data
+                            location.href = location.pathname + '?refresh=true';
+                        } else {
+                            // Error - show message and re-enable buttons
+                            const errorMsg = responseData?.error || responseData?.message || 'Failed to reject request';
+                            console.error('Reject request failed:', errorMsg, responseData);
+                            showToast('Error: ' + errorMsg, 'error');
+                            if (submitBtn) {
+                                submitBtn.innerHTML = originalHTML;
+                                submitBtn.disabled = false;
+                            }
+                            resetButtons(approveBtn, rejectBtn, '', '');
+                        }
+                    } catch (error) {
+                        console.error('Error rejecting request:', error);
+                        showToast('Network error. Please try again.', 'error');
+                        if (submitBtn) {
+                            submitBtn.innerHTML = originalHTML;
+                            submitBtn.disabled = false;
+                        }
+                        resetButtons(approveBtn, rejectBtn, '', '');
+                    } finally {
+                        processingRows.delete(requestId);
+                    }
+                });
+            }
+        }
+        
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+        
+        // ESC key to close modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    if (modal.style.display === 'block') {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                });
+            }
+        });
+
+        function toggleSelectAll(checkbox) {
+            const checkboxes = document.querySelectorAll('.request-checkbox');
+            checkboxes.forEach(cb => cb.checked = checkbox.checked);
+            updateDeleteButton();
+        }
+
+        function updateDeleteButton() {
+            const checkboxes = document.querySelectorAll('.request-checkbox:checked');
+            const deleteForm = document.getElementById('deleteForm');
+            const selectedCount = document.getElementById('selectedCount');
+            
+            if (checkboxes.length > 0) {
+                deleteForm.style.display = 'inline-block';
+                selectedCount.textContent = checkboxes.length;
+                // Add hidden inputs for each selected ID
+                const existingInputs = deleteForm.querySelectorAll('input[type="hidden"][name^="SelectedRequestIds"]');
+                existingInputs.forEach(input => input.remove());
+                checkboxes.forEach(cb => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'SelectedRequestIds';
+                    input.value = cb.value;
+                    deleteForm.appendChild(input);
+                });
+            } else {
+                deleteForm.style.display = 'none';
+            }
+        }
+
+        function toggleDarkMode() {
+            const body = document.body;
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const icon = darkModeToggle.querySelector('i');
+
+            body.classList.toggle('dark-mode');
+
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                darkModeToggle.classList.add('active');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                darkModeToggle.classList.remove('active');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const icon = darkModeToggle.querySelector('i');
+
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                darkModeToggle.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
+

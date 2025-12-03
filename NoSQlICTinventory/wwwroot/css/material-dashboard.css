@@ -1,0 +1,438 @@
+/* ============================================
+   MATERIAL DASHBOARD PRO STYLE
+   Inspired by Material Dashboard Pro Design
+   ============================================ */
+
+@import url('coreui-theme.css');
+
+/* ============================================
+   SUMMARY CARDS - Material Style
+   ============================================ */
+.summary-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.summary-card:hover {
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+    transform: translateY(-4px);
+}
+
+.summary-card-header {
+    padding: 1.5rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.summary-card-header.orange {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.summary-card-header.green {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+}
+
+.summary-card-header.red {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+}
+
+.summary-card-header.teal {
+    background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+}
+
+.summary-card-header.purple {
+    background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+}
+
+.summary-card-header.blue {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+}
+
+.summary-card-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+}
+
+.summary-card-body {
+    padding: 1.5rem;
+    background: white;
+}
+
+.summary-card-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+}
+
+.summary-card-label {
+    font-size: 1rem;
+    color: #999;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ============================================
+   CHART CARDS - Material Style
+   ============================================ */
+.chart-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.chart-card:hover {
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+}
+
+.chart-card-header {
+    padding: 1.5rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chart-card-header.green {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+}
+
+.chart-card-header.orange {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.chart-card-header.red {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+}
+
+.chart-card-header.purple {
+    background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+}
+
+.chart-card-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.chart-card-title i {
+    font-size: 2rem;
+    color: white;
+}
+
+.chart-card-body {
+    padding: 2rem;
+    background: white;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chart-card-footer {
+    padding: 1rem 1.5rem;
+    background: #f5f5f5;
+    border-top: 1px solid #e0e0e0;
+    font-size: 0.875rem;
+    color: #999;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chart-card-footer i {
+    font-size: 1rem;
+    color: #999;
+}
+
+/* ============================================
+   ENHANCED TABLE STYLES
+   ============================================ */
+.enhanced-table-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 2rem;
+}
+
+.enhanced-table-header {
+    padding: 1.5rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.enhanced-table-header.purple {
+    background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+}
+
+.enhanced-table-header.orange {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.enhanced-table-header.blue {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+}
+
+.enhanced-table-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.enhanced-table-title i {
+    font-size: 2rem;
+    color: white;
+}
+
+.enhanced-table-body {
+    padding: 0;
+}
+
+/* ============================================
+   LARGER ICONS & FONTS - INCREASED SIZES
+   ============================================ */
+.kpi-card-title {
+    font-size: 1.25rem !important;
+}
+
+.kpi-card-value {
+    font-size: 4rem !important;
+}
+
+.stat-value {
+    font-size: 3rem !important;
+}
+
+.stat-label {
+    font-size: 1.25rem !important;
+}
+
+.product-title {
+    font-size: 1.75rem !important;
+}
+
+.breadcrumb {
+    font-size: 1.25rem !important;
+}
+
+.breadcrumb a {
+    font-size: 1.25rem !important;
+}
+
+.data-card-header {
+    padding: 1.5rem 2rem;
+}
+
+.data-card-body {
+    padding: 2rem;
+}
+
+.form-label {
+    font-size: 1.25rem !important;
+}
+
+.form-control {
+    font-size: 1.25rem !important;
+    padding: 1rem 1.5rem !important;
+}
+
+.alert {
+    font-size: 1.25rem !important;
+    padding: 1.5rem 2rem;
+}
+
+.alert i {
+    font-size: 2rem !important;
+}
+
+.empty-state-title {
+    font-size: 2rem !important;
+}
+
+.empty-state-text {
+    font-size: 1.25rem !important;
+}
+
+.empty-state-icon {
+    font-size: 6rem !important;
+}
+
+/* Table Font Sizes */
+.data-table {
+    font-size: 1.125rem !important;
+}
+
+.data-table th {
+    font-size: 1.125rem !important;
+    padding: 1.25rem !important;
+}
+
+.data-table td {
+    font-size: 1.125rem !important;
+    padding: 1.25rem !important;
+}
+
+.data-table strong {
+    font-size: 1.25rem !important;
+}
+
+/* Badge Font Sizes */
+.badge {
+    font-size: 1.125rem !important;
+    padding: 0.75rem 1.5rem !important;
+}
+
+/* Button Font Sizes */
+.btn {
+    font-size: 1.125rem !important;
+    padding: 0.875rem 1.5rem !important;
+}
+
+.btn-sm {
+    font-size: 1rem !important;
+    padding: 0.75rem 1.25rem !important;
+}
+
+/* Icon Sizes */
+.fa-2x { font-size: 2.5rem !important; }
+.fa-3x { font-size: 3.5rem !important; }
+.fa-4x { font-size: 4.5rem !important; }
+
+/* Summary Card Font Sizes */
+.summary-card-value {
+    font-size: 3rem !important;
+}
+
+.summary-card-label {
+    font-size: 1.125rem !important;
+}
+
+.summary-card-icon {
+    font-size: 3rem !important;
+    width: 70px !important;
+    height: 70px !important;
+}
+
+/* Enhanced Table Title */
+.enhanced-table-title {
+    font-size: 1.75rem !important;
+}
+
+.enhanced-table-title i {
+    font-size: 2.5rem !important;
+}
+
+/* ============================================
+   DARK MODE COMPATIBILITY
+   ============================================ */
+body.dark-mode .summary-card {
+    background: var(--card-bg);
+    color: var(--text-primary);
+}
+
+body.dark-mode .summary-card-body {
+    background: var(--card-bg);
+}
+
+body.dark-mode .summary-card-value {
+    color: var(--text-primary) !important;
+}
+
+body.dark-mode .summary-card-label {
+    color: var(--text-secondary) !important;
+}
+
+body.dark-mode .enhanced-table-card {
+    background: var(--card-bg);
+    color: var(--text-primary);
+}
+
+body.dark-mode .enhanced-table-body {
+    background: var(--card-bg);
+}
+
+body.dark-mode .chart-card {
+    background: var(--card-bg);
+}
+
+body.dark-mode .chart-card-body {
+    background: var(--card-bg);
+}
+
+body.dark-mode .chart-card-footer {
+    background: #353535;
+    border-top-color: var(--border-color);
+    color: var(--text-secondary);
+}
+
+body.dark-mode .data-table {
+    color: var(--text-primary);
+}
+
+body.dark-mode .data-table th {
+    background: #353535;
+    color: var(--text-primary);
+    border-bottom-color: var(--border-color);
+}
+
+body.dark-mode .data-table td {
+    color: var(--text-primary);
+    border-bottom-color: var(--border-color);
+}
+
+body.dark-mode .data-table tr:hover {
+    background: #353535;
+}
+
+body.dark-mode .badge {
+    color: white;
+}
+
+body.dark-mode .breadcrumb {
+    color: var(--text-primary);
+}
+
+body.dark-mode .breadcrumb a {
+    color: var(--sidebar-active);
+}
+
+body.dark-mode .empty-state-title {
+    color: var(--text-primary);
+}
+
+body.dark-mode .empty-state-text {
+    color: var(--text-secondary);
+}
+
+body.dark-mode .empty-state-icon {
+    color: var(--text-secondary);
+}
+

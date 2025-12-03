@@ -1,0 +1,73 @@
+/* ============================================
+   GLOBAL FONT CONSISTENCY - INTER FONT ONLY
+   Ensures Inter font is used everywhere
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* CRITICAL: Font Awesome icons MUST use their own font - highest priority */
+.fas, .far, .fal, .fab, .fa,
+[class*="fa-"],
+[class^="fa-"],
+i[class*="fa-"],
+i[class^="fa-"],
+i.fas, i.far, i.fal, i.fab, i.fa,
+.fas::before, .far::before, .fal::before, .fab::before, .fa::before,
+[class*="fa-"]::before,
+[class^="fa-"]::before {
+    font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro", "Font Awesome 6 Brands" !important;
+    font-weight: 900 !important;
+}
+
+html, body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+/* Apply Inter font to text elements - but NOT to icon elements */
+body, 
+p, 
+h1, h2, h3, h4, h5, h6,
+a:not([class*="fa-"]):not([class^="fa-"]), 
+button:not([class*="fa-"]):not([class^="fa-"]), 
+input, textarea, select,
+table, th, td, tr,
+label, li, ul, ol {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+/* Text content in divs and spans - but not if they contain icons */
+div:not([class*="fa-"]):not([class^="fa-"]),
+span:not([class*="fa-"]):not([class^="fa-"]) {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+/* Chart.js font overrides */
+canvas {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+/* Ensure data card titles use white color */
+.data-card-title {
+    color: white !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+/* Statistics page specific */
+.data-card-header .data-card-title {
+    color: white !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+/* Dashboard card header overrides - All maroon theme */
+.data-card.card-purple .data-card-header,
+.data-card.card-emerald .data-card-header,
+.data-card.card-cyan .data-card-header {
+    background: linear-gradient(135deg, #8B2635, #5c0017) !important;
+}
+
+.data-card.card-purple .data-card-title,
+.data-card.card-emerald .data-card-title,
+.data-card.card-cyan .data-card-title {
+    color: white !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}

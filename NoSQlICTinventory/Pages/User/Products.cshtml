@@ -1,0 +1,1065 @@
+@page
+@using NoSQlICTinventory.Services
+@using NoSQlICTinventory.Models
+@using System.Text.Json
+@model NoSQlICTinventory.Pages.User.ProductsModel
+@{
+    ViewData["Title"] = "User Dashboard - Products";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - CWTP Asset Inventory System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/text-color-fix.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+    
+    <!-- Early Theme Initialization - Prevents Flash -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+    
+    <script src="~/js/theme-toggle.js" asp-append-version="true"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            font-size: 18px;
+            color: #4a5568;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e2e8f0;
+        }
+
+        .main-content {
+            padding: 2.5rem 3rem;
+            min-height: calc(100vh - 90px);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+            font-size: 1.15rem;
+            color: #4a5568;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .product-card {
+            background: var(--surface) !important;
+            color: var(--text) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            display: block;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--border-dark);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .product-card-body {
+            padding: 1.75rem;
+            background: var(--surface) !important;
+            color: var(--text) !important;
+        }
+
+        .product-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text) !important;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.65rem 1.25rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1) !important;
+            color: #059669 !important;
+            border: 1px solid rgba(16, 185, 129, 0.2) !important;
+            box-shadow: none !important;
+        }
+
+        [data-theme="dark"] .badge-success {
+            background: rgba(16, 185, 129, 0.2) !important;
+            color: #10B981 !important;
+            border-color: rgba(16, 185, 129, 0.3) !important;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--border);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.5rem;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-sm {
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary) !important;
+            color: white !important;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            background: var(--primary-dark) !important;
+        }
+
+        .btn-secondary,
+        .btn-sm.btn-primary[style*="View"] {
+            background: transparent !important;
+            border: 1px solid var(--border) !important;
+            color: var(--text) !important;
+            box-shadow: none !important;
+        }
+
+        .btn-secondary:hover,
+        .btn-sm.btn-primary[style*="View"]:hover {
+            background: var(--surface-hover) !important;
+            border-color: var(--border-dark) !important;
+        }
+
+        /* Modal Styles - Using Theme Variables */
+        .category-modal {
+            display: none;
+            position: fixed;
+            z-index: 99999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--overlay-bg) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .category-modal.show {
+            display: block !important;
+        }
+
+        .category-modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--surface) !important;
+            color: var(--text) !important;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            box-shadow: var(--shadow-xl);
+            border: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalSlideIn 0.4s ease;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .category-modal-content * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .category-modal-header {
+            background: var(--hero) !important;
+            color: #FFFFFF !important;
+            border-bottom: 1px solid var(--border) !important;
+        }
+
+        .category-modal-body {
+            background: var(--surface) !important;
+            color: var(--text) !important;
+        }
+
+        /* Date Input Wrapper */
+        .date-input-wrapper {
+            position: relative;
+        }
+
+        .date-input {
+            padding-right: 5rem !important;
+            width: 100%;
+        }
+
+        .date-input-icons {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .date-icon-btn {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--text, #1e293b);
+            opacity: 0.9;
+            transition: all 0.2s ease;
+            border-radius: 4px;
+            padding: 0;
+        }
+
+        .date-icon-btn:hover {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .date-icon-btn:focus {
+            outline: 2px solid var(--primary, #8B2635);
+            outline-offset: 2px;
+        }
+
+        .date-icon-btn i {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1 !important;
+            color: inherit;
+        }
+        
+        /* Ensure calendar icons use Font Awesome and are visible */
+        .date-icon-btn .fa-regular.fa-calendar,
+        .date-icon-btn .fa-calendar,
+        .date-icon-btn .fa-calendar-alt {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro" !important;
+            opacity: 1 !important;
+            color: inherit !important;
+        }
+
+        body.dark-mode .date-icon-btn {
+            color: var(--text, #e5e7eb);
+            opacity: 0.9;
+        }
+
+        body.dark-mode .date-icon-btn:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-mode .date-icon-btn i,
+        html[data-theme="dark"] .date-icon-btn i {
+            color: #e5e7eb !important;
+            opacity: 1 !important;
+        }
+        
+        html[data-theme="light"] .date-icon-btn i,
+        :root:not([data-theme="dark"]) .date-icon-btn i {
+            color: #1e293b !important;
+            opacity: 1 !important;
+        }
+        
+        html[data-theme="dark"] .date-icon-btn:hover i {
+            color: #ffffff !important;
+        }
+        
+        html[data-theme="light"] .date-icon-btn:hover i,
+        :root:not([data-theme="dark"]) .date-icon-btn:hover i {
+            color: #0f172a !important;
+        }
+
+        .date-clear-btn {
+            display: none !important;
+        }
+        
+        /* Hide native browser calendar icon */
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            display: none !important;
+        }
+        
+        input[type="datetime-local"]::-webkit-inner-spin-button {
+            display: none;
+        }
+
+        #borrowModal input[type="datetime-local"],
+        #borrowModal input[type="text"],
+        #borrowModal textarea {
+            background: var(--surface) !important;
+            color: var(--text) !important;
+            border-color: var(--border) !important;
+        }
+
+        body.dark-mode #borrowModal input[type="datetime-local"],
+        body.dark-mode #borrowModal input[type="text"],
+        body.dark-mode #borrowModal textarea {
+            background: #0b1526 !important;
+            color: var(--text, #e5e7eb) !important;
+            border: 1px solid var(--border, #243043) !important;
+        }
+
+        #borrowModal input[type="datetime-local"]:focus,
+        #borrowModal input[type="text"]:focus,
+        #borrowModal textarea:focus {
+            background: var(--surface) !important;
+            color: var(--text) !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+        }
+
+        body.dark-mode #borrowModal input[type="datetime-local"]:focus,
+        body.dark-mode #borrowModal input[type="text"]:focus,
+        body.dark-mode #borrowModal textarea:focus {
+            border-color: var(--border, #243043) !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+        }
+
+        .borrow-info-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .borrow-info-box p {
+            color: #4a5568;
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .borrow-info-box i {
+            color: #667eea;
+        }
+
+        body.dark-mode .borrow-info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border-left-color: rgba(59, 130, 246, 0.5);
+        }
+
+        body.dark-mode .borrow-info-box p {
+            color: var(--text, #e5e7eb);
+        }
+
+        body.dark-mode .borrow-info-box i {
+            color: rgba(59, 130, 246, 0.8);
+        }
+
+        @@keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .category-modal-header {
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-modal-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 4s infinite;
+        }
+
+        @@keyframes shimmer {
+            0% {
+                transform: translateX(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(45deg);
+            }
+        }
+
+        /* Borrow modal: dark mode styling */
+        body.dark-mode #borrowModal {
+            background: rgba(2, 6, 23, 0.6);
+            backdrop-filter: blur(8px);
+        }
+        
+        #borrowModal {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-mode #borrowModal .category-modal-content {
+            background: var(--surface, #0f172a);
+            border: 1px solid var(--border, #243043);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+            max-width: 640px;
+        }
+
+        body.dark-mode #borrowModal .category-modal-header {
+            background: linear-gradient(135deg, var(--primary, #8B2635), var(--primary-dark, #6B1D28));
+            color: #fff;
+        }
+
+        body.dark-mode #borrowModal h2,
+        body.dark-mode #borrowModal .form-label,
+        body.dark-mode #borrowModal p {
+            color: var(--text, #e5e7eb);
+        }
+
+        body.dark-mode #borrowModal .alert {
+            color: var(--text, #e5e7eb);
+        }
+
+        body.dark-mode #borrowModal .form-control {
+            background: #0b1526;
+            border: 1px solid var(--border, #243043);
+            color: var(--text, #e5e7eb);
+        }
+
+        body.dark-mode #borrowModal .form-control:focus {
+            border-color: var(--border, #243043);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        .category-modal-header h2 {
+            position: relative;
+            z-index: 1;
+        }
+
+        .category-modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .category-modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .category-modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .category-modal-body {
+            padding: 2rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-product-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .modal-product-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .modal-product-card * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .modal-product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .modal-product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .modal-product-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .modal-product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e2e8f0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .category-modal-body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .category-modal-body * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_UserSidebar")
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/User/Products"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Asset Inventory</span>
+        </div>
+
+        @if (Model.CurrentUser != null)
+        {
+            <div style="background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark)); padding: 1.5rem 2rem; border-radius: 16px; margin-bottom: 2rem; color: white; box-shadow: 0 8px 25px rgba(128, 0, 32, 0.3); position: relative; overflow: hidden;">
+                <div style="position: relative; z-index: 1;">
+                    <h2 style="margin: 0; font-size: 1.75rem; font-weight: 700; display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-hand-sparkles"></i> Welcome, @(!string.IsNullOrEmpty(Model.CurrentUser.Nickname) ? Model.CurrentUser.Nickname : Model.CurrentUser.Email)!
+                    </h2>
+                </div>
+            </div>
+        }
+
+        <div style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div>
+                    <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                        <i class="fas fa-tags" style="color: var(--cwtp-maroon);"></i> Categories
+                    </h1>
+                    <p style="color: var(--text-secondary); font-size: 1rem;">Browse products by category</p>
+                </div>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                    <input type="text" id="categorySearch" placeholder="Search categories..." style="padding: 0.5rem 1rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; font-size: 0.95rem; min-width: 250px;" />
+                    <select id="categorySort" style="padding: 0.5rem 1rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; font-size: 0.95rem;">
+                        <option value="name">Sort: A-Z</option>
+                        <option value="items">Sort: Most Items</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Categories.Any())
+        {
+            <div class="product-grid">
+                @foreach (var category in Model.Categories)
+                {
+                    var productCount = Model.CategoryProductCounts.ContainsKey(category) ? Model.CategoryProductCounts[category] : 0;
+                    var categoryImage = Model.CategoryImageUrls.ContainsKey(category) ? Model.CategoryImageUrls[category] : NoSQlICTinventory.Services.CategoryImageService.GetImageUrl(category);
+                    var fallbackImage = NoSQlICTinventory.Services.CategoryImageService.GetImageUrl("Other");
+                    <div class="product-card" data-category="@category">
+                        <div style="width: 100%; height: 180px; background: var(--surface-hover); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                            <img src="@categoryImage" alt="@category" class="product-image" style="object-fit: cover; width: 100%; height: 100%;" onerror="this.onerror=null; this.src='@fallbackImage';" />
+                        </div>
+                        <div class="product-card-body">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+                                <h3 class="product-title">@category</h3>
+                                @{
+                                    var categoryStatus = productCount > 0 ? "available" : "empty";
+                                    var categoryStatusLabel = productCount > 0 ? "Available" : "Empty";
+                                }
+                                <span class="status-chip @categoryStatus">@categoryStatusLabel</span>
+                            </div>
+                            <p style="font-size: 1.05rem; color: #718096; line-height: 1.6; margin-bottom: 1.25rem;">
+                                @productCount product(s) available
+                            </p>
+                            <div class="product-meta">
+                                <span style="font-size: 1.05rem; color: var(--text-secondary); font-weight: 600;">
+                                    <i class="fas fa-layer-group"></i> @productCount items
+                                </span>
+                                <span class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="background: white; border-radius: 24px; padding: 5rem 2.5rem; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.08);">
+                <div style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark)); display: flex; align-items: center; justify-content: center; margin: 0 auto 2.5rem; color: white; font-size: 3rem; box-shadow: 0 15px 50px rgba(128, 0, 32, 0.45);">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #4a5568; margin-bottom: 1rem;">No Categories Available</div>
+                <div style="color: #718096; font-size: 1.25rem;">There are currently no categories in the system.</div>
+            </div>
+        }
+    </main>
+
+    <!-- Category Products Modal -->
+    <div id="categoryModal" class="category-modal">
+        <div class="category-modal-content">
+            <div class="category-modal-header">
+                <h2 id="modalCategoryName">Category Products</h2>
+                <button type="button" id="closeModalBtn" class="category-modal-close" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <div class="category-modal-body" id="categoryModalBody">
+                <div style="text-align: center; padding: 3rem;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                    <p style="color: #718096; font-size: 1.25rem;">Loading products...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Borrow Modal -->
+    <div id="borrowModal" class="category-modal">
+        <div class="category-modal-content" style="max-width: 600px;">
+            <div class="category-modal-header">
+                <h2 id="borrowModalProductName">Borrow Item</h2>
+                <button type="button" onclick="closeBorrowModal()" class="category-modal-close">&times;</button>
+            </div>
+            <div class="category-modal-body">
+                @if (!string.IsNullOrEmpty(Model.BorrowMessage))
+                {
+                    <div class="alert alert-success" style="margin-bottom: 1.5rem;">
+                        <i class="fas fa-check-circle"></i> @Model.BorrowMessage
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.BorrowErrorMessage))
+                {
+                    <div class="alert alert-danger" style="margin-bottom: 1.5rem;">
+                        <i class="fas fa-exclamation-circle"></i> @Model.BorrowErrorMessage
+                    </div>
+                }
+                <form method="post" asp-page-handler="BorrowFromModal" id="borrowForm">
+                    <input type="hidden" asp-for="BorrowProductId" id="borrowProductId" />
+                    <div class="form-group">
+                        <label for="borrowReason" class="form-label">Reason for borrowing (optional):</label>
+                        <textarea id="borrowReason" name="BorrowReason" rows="4" class="form-control" placeholder="Please provide a reason for borrowing this item..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="borrowFromDate" class="form-label">From Date & Time:</label>
+                        <div class="date-input-wrapper">
+                            <input type="datetime-local" id="borrowFromDate" name="BorrowFromDate" class="form-control date-input" required min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" style="padding-right: 3rem;" />
+                            <div class="date-input-icons">
+                                <button type="button" class="date-icon-btn" onclick="document.getElementById('borrowFromDate').showPicker();" aria-label="Open calendar" title="Open calendar">
+                                    <i class="fa-regular fa-calendar"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="borrowToDate" class="form-label">To Date & Time:</label>
+                        <div class="date-input-wrapper">
+                            <input type="datetime-local" id="borrowToDate" name="BorrowToDate" class="form-control date-input" required min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" style="padding-right: 3rem;" />
+                            <div class="date-input-icons">
+                                <button type="button" class="date-icon-btn" onclick="document.getElementById('borrowToDate').showPicker();" aria-label="Open calendar" title="Open calendar">
+                                    <i class="fa-regular fa-calendar"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="borrow-info-box">
+                        <p>
+                            <i class="fas fa-info-circle"></i> After submitting, your request will be reviewed by an administrator. You will receive an email notification once your request is approved.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" onclick="closeBorrowModal()" class="btn" style="background: #718096; color: white;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <i class="fas fa-paper-plane"></i> Submit Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Category products data
+        const categoryProductsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.CategoryProducts.ToDictionary(
+                kvp => kvp.Key,
+                kvp => kvp.Value.Select(p => new {
+                    id = p.Id,
+                    name = p.Name ?? "",
+                    description = p.Description ?? "",
+                    quantity = p.Quantity,
+                    status = p.Status ?? "available",
+                    imageUrl = p.ImageUrl ?? "",
+                    category = p.Category ?? ""
+                }).ToList()
+            )
+        ));
+
+        // Modal elements
+        const modal = document.getElementById('categoryModal');
+        const modalBody = document.getElementById('categoryModalBody');
+        const modalTitle = document.getElementById('modalCategoryName');
+        const closeBtn = document.getElementById('closeModalBtn');
+
+        // Function to show modal
+        function showCategoryModal(categoryName) {
+            console.log('Opening modal for category:', categoryName);
+            console.log('Available categories:', Object.keys(categoryProductsData));
+            
+            if (!modal || !modalBody || !modalTitle) {
+                alert('Error: Modal elements not found. Please refresh the page.');
+                console.error('Modal elements missing:', { modal, modalBody, modalTitle });
+                return;
+            }
+
+            // Set title
+            modalTitle.textContent = categoryName + ' Products';
+            
+            // Show modal
+            modal.classList.add('show');
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+
+            // Show loading
+            modalBody.innerHTML = '<div style="text-align: center; padding: 3rem;"><i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i><p style="color: #718096;">Loading products...</p></div>';
+
+            // Get products
+            let products = categoryProductsData[categoryName] || [];
+            if (products.length === 0) {
+                const categoryKey = Object.keys(categoryProductsData).find(key => 
+                    key.toLowerCase() === categoryName.toLowerCase()
+                );
+                if (categoryKey) {
+                    products = categoryProductsData[categoryKey] || [];
+                }
+            }
+
+            console.log('Found products:', products.length);
+
+            // Display products
+            setTimeout(() => {
+                if (products.length === 0) {
+                    modalBody.innerHTML = '<div style="text-align: center; padding: 3rem;"><i class="fas fa-inbox" style="font-size: 3rem; color: #cbd5e0; margin-bottom: 1rem;"></i><p style="color: #718096; font-size: 1.25rem;">No products available in this category.</p></div>';
+                } else {
+                    let html = '<div class="modal-product-grid">';
+                    products.forEach(product => {
+                        const statusBadge = product.status === 'available' 
+                            ? '<span class="badge badge-success"><i class="fas fa-check-circle"></i> Available</span>'
+                            : product.status === 'borrowed'
+                            ? '<span class="badge badge-warning"><i class="fas fa-hand-holding"></i> Borrowed</span>'
+                            : '<span class="badge badge-danger"><i class="fas fa-exclamation-triangle"></i> Under Maintenance</span>';
+                        
+                        const imageUrl = product.imageUrl || 'https://via.placeholder.com/250x120';
+                        const productName = (product.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+                        const productDesc = (product.description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+                        const isAvailable = product.status === 'available' && product.quantity > 0;
+                        
+                        html += `
+                            <div class="modal-product-card" style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem; padding: 1.5rem;">
+                                <div style="display: flex; flex-direction: column;">
+                                    <img src="${imageUrl}" alt="${productName}" class="modal-product-image" onerror="this.src='https://via.placeholder.com/250x120'" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;" />
+                                </div>
+                                <div style="display: flex; flex-direction: column; justify-content: space-between;">
+                                    <div>
+                                        <div class="modal-product-name" style="font-size: 1.25rem; margin-bottom: 0.75rem;">${productName}</div>
+                                        <div style="margin-bottom: 0.75rem;">
+                                            <span class="status-chip ${product.status === 'available' ? 'available' : 'overdue'}" style="font-size: 0.85rem; padding: 0.25rem 0.75rem;">
+                                                ${product.status === 'available' ? 'Available' : 'Not Available'}
+                                            </span>
+                                        </div>
+                                        <p style="font-size: 0.95rem; color: #718096; margin-bottom: 1rem; line-height: 1.6;">${productDesc}</p>
+                                        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; color: #4a5568;">
+                                            <div><strong>Quantity:</strong> ${product.quantity} available</div>
+                                            <div><strong>Category:</strong> ${product.category}</div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        ${isAvailable 
+                                            ? `<button type="button" onclick="showBorrowModal('${product.id}', '${productName.replace(/'/g, "\\'")}')" class="btn btn-primary" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; background: var(--primary); color: white; font-size: 0.95rem;"><i class="fas fa-hand-holding"></i> Borrow This Item</button>`
+                                            : `<button class="btn" style="width: 100%; background: #e2e8f0; color: #718096; cursor: not-allowed; padding: 0.75rem; border-radius: 8px; border: none; font-weight: 600; font-size: 0.95rem;" disabled><i class="fas fa-ban"></i> Out of Stock</button>`
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    modalBody.innerHTML = html;
+                }
+            }, 100);
+        }
+
+        // Function to close modal
+        function closeCategoryModal() {
+            if (modal) {
+                modal.classList.remove('show');
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Event listeners
+        if (closeBtn) {
+            closeBtn.addEventListener('click', closeCategoryModal);
+        }
+
+        // Close when clicking outside
+        if (modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeCategoryModal();
+                }
+            });
+        }
+
+        // Attach click handlers to category cards
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded. Attaching event listeners...');
+            
+            const categoryCards = document.querySelectorAll('.product-card[data-category]');
+            console.log('Found category cards:', categoryCards.length);
+            
+            categoryCards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                if (category) {
+                    card.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        console.log('Category card clicked:', category);
+                        showCategoryModal(category);
+                    });
+                    
+                    // Also handle View button
+                    const viewBtn = card.querySelector('.btn-primary');
+                    if (viewBtn) {
+                        viewBtn.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            console.log('View button clicked:', category);
+                            showCategoryModal(category);
+                        });
+                    }
+                }
+            });
+            
+            console.log('Event listeners attached successfully');
+        });
+
+        // Date input handlers (clear buttons removed)
+
+        // Borrow modal functions
+        function showBorrowModal(productId, productName) {
+            const borrowModal = document.getElementById('borrowModal');
+            const borrowProductId = document.getElementById('borrowProductId');
+            const borrowProductName = document.getElementById('borrowModalProductName');
+            const borrowForm = document.getElementById('borrowForm');
+            
+            if (borrowModal && borrowProductId && borrowProductName) {
+                borrowProductId.value = productId;
+                borrowProductName.textContent = 'Borrow: ' + productName;
+                
+                // Reset form
+                if (borrowForm) {
+                    borrowForm.reset();
+                    borrowProductId.value = productId;
+                }
+                
+                // Set minimum dates
+                const now = new Date();
+                const minDateTime = now.toISOString().slice(0, 16);
+                const fromDateInput = document.getElementById('borrowFromDate');
+                const toDateInput = document.getElementById('borrowToDate');
+                if (fromDateInput) {
+                    fromDateInput.min = minDateTime;
+                    fromDateInput.value = '';
+                }
+                if (toDateInput) {
+                    toDateInput.min = minDateTime;
+                    toDateInput.value = '';
+                }
+                
+                borrowModal.classList.add('show');
+                borrowModal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                
+                // Focus on reason field
+                setTimeout(() => {
+                    const reasonInput = document.getElementById('borrowReason');
+                    if (reasonInput) {
+                        reasonInput.focus();
+                    }
+                }, 100);
+            }
+        }
+
+        function closeBorrowModal() {
+            const borrowModal = document.getElementById('borrowModal');
+            if (borrowModal) {
+                borrowModal.classList.remove('show');
+                borrowModal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Date input handlers
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // ESC key to close modal
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const borrowModal = document.getElementById('borrowModal');
+                    if (borrowModal && borrowModal.style.display === 'block') {
+                        closeBorrowModal();
+                    }
+                }
+            });
+        });
+
+        // Close borrow modal when clicking outside and validate form
+        document.addEventListener('DOMContentLoaded', function() {
+            const borrowModal = document.getElementById('borrowModal');
+            if (borrowModal) {
+                borrowModal.addEventListener('click', function(e) {
+                    if (e.target === borrowModal) {
+                        closeBorrowModal();
+                    }
+                });
+            }
+            
+            // Validate borrow form
+            const borrowForm = document.getElementById('borrowForm');
+            if (borrowForm) {
+                borrowForm.addEventListener('submit', function(e) {
+                    const fromDate = document.getElementById('borrowFromDate');
+                    const toDate = document.getElementById('borrowToDate');
+                    
+                    if (fromDate && toDate && fromDate.value && toDate.value) {
+                        const from = new Date(fromDate.value);
+                        const to = new Date(toDate.value);
+                        
+                        if (to <= from) {
+                            e.preventDefault();
+                            alert('To date must be after from date.');
+                            toDate.focus();
+                            return false;
+                        }
+                    }
+                });
+            }
+        });
+
+        // Close modals with ESC key
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' || e.key === 'Esc') {
+                closeCategoryModal();
+                closeBorrowModal();
+            }
+        });
+    </script>
+</body>
+</html>

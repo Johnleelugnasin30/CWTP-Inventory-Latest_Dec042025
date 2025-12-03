@@ -1,0 +1,326 @@
+@page
+@using System.Linq
+@model NoSQlICTinventory.Pages.User.MyBorrowsModel
+@{
+    ViewData["Title"] = "My Borrows";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Borrows - CWTP Asset Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/my-borrows.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/text-color-fix.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+</head>
+<body>
+    @await Html.PartialAsync("_UserSidebar")
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/User/Products"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>My Borrows</span>
+        </div>
+
+        <div class="data-card">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-hand-holding"></i> My Borrowed Items
+                </div>
+            </div>
+            <div class="data-card-body">
+                @if (!Model.MyBorrows.Any())
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                        <div class="empty-state-title">No borrowed items yet</div>
+                        <div class="empty-state-text">You haven't borrowed any items. Browse products to get started.</div>
+                        <a asp-page="/User/Products" class="btn btn-primary" style="margin-top: 1.5rem;">
+                            <i class="fas fa-boxes"></i> Browse Products
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <!-- Tabs/Segments -->
+                    <div class="borrow-tabs">
+                        <button onclick="filterBorrows('all')" class="tab-btn active" data-tab="all">
+                            All (@Model.MyBorrows.Count)
+                        </button>
+                        <button onclick="filterBorrows('pending')" class="tab-btn" data-tab="pending">
+                            Pending (@Model.MyBorrows.Count(b => b.Status == "pending"))
+                        </button>
+                        <button onclick="filterBorrows('approved')" class="tab-btn" data-tab="approved">
+                            Approved (@Model.MyBorrows.Count(b => b.Status == "approved"))
+                        </button>
+                        <button onclick="filterBorrows('return_requested')" class="tab-btn" data-tab="return_requested">
+                            Return Requested (@Model.MyBorrows.Count(b => b.Status == "return_requested"))
+                        </button>
+                        <button onclick="filterBorrows('returned')" class="tab-btn" data-tab="returned">
+                            Returned (@Model.MyBorrows.Count(b => b.Status == "returned"))
+                        </button>
+                    </div>
+
+                    <div class="borrow-grid" id="borrowGrid">
+                        @foreach (var borrow in Model.MyBorrows)
+                        {
+                            var dueDate = borrow.DueDate?.ToDateTime() ?? DateTime.UtcNow.AddDays(7);
+                            var daysUntilDue = (dueDate - DateTime.Now).Days;
+                            var isOverdue = daysUntilDue < 0;
+                            var isUrgent = daysUntilDue <= 1;
+
+                            <div class="borrow-card" data-borrow-status="@(borrow.Status?.ToLower() ?? "")">
+                                <div class="borrow-card-header">
+                                    <div class="borrow-product-name">@borrow.ProductName</div>
+                                    @{
+                                        var borrowStatus = borrow.Status?.ToLower() ?? "";
+                                        var borrowChipClass = "status-chip ";
+                                        var borrowStatusLabel = "";
+                                        if (borrowStatus == "pending") { borrowChipClass += "pending"; borrowStatusLabel = "Pending"; }
+                                        else if (borrowStatus == "approved") {
+                                            if (isOverdue) { borrowChipClass += "overdue"; borrowStatusLabel = "Overdue"; }
+                                            else if (isUrgent) { borrowChipClass += "return-requested"; borrowStatusLabel = "Due Soon"; }
+                                            else { borrowChipClass += "approved"; borrowStatusLabel = "Active"; }
+                                        }
+                                        else if (borrowStatus == "return_requested") { borrowChipClass += "return-requested"; borrowStatusLabel = "Return Requested"; }
+                                        else if (borrowStatus == "returned") { borrowChipClass += "returned"; borrowStatusLabel = "Returned"; }
+                                        else { borrowChipClass += "pending"; borrowStatusLabel = "Pending"; }
+                                    }
+                                    <span class="@borrowChipClass" data-status="@borrowStatus">@borrowStatusLabel</span>
+                                </div>
+
+                                <div class="borrow-info">
+                                    <div class="borrow-info-item">
+                                        <span class="borrow-info-label">
+                                            <i class="fas fa-calendar-check"></i> Borrow Date
+                                        </span>
+                                        <span class="borrow-info-value">
+                                            @if (borrow.BorrowDate != null)
+                                            {
+                                                @borrow.BorrowDate.Value.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy HH:mm")
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Pending</span>
+                                            }
+                                        </span>
+                                    </div>
+
+                                    @if (borrow.Status == "pending")
+                                    {
+                                        <div class="borrow-info-item">
+                                            <span class="borrow-info-label">
+                                                <i class="fas fa-info-circle"></i> Status
+                                            </span>
+                                            <span class="borrow-info-value" style="color: #d97706; font-weight: 700;">
+                                                Awaiting Admin Approval
+                                            </span>
+                                        </div>
+                                    }
+                                    else if (borrow.Status == "approved")
+                                    {
+                                        <div class="borrow-info-item">
+                                            <span class="borrow-info-label">
+                                                <i class="fas fa-calendar-times"></i> Due Date
+                                            </span>
+                                            <span class="borrow-info-value" style="@(isOverdue ? "color: #dc2626; font-weight: 700;" : isUrgent ? "color: #d97706; font-weight: 700;" : "")">
+                                                @dueDate.ToString("MMM dd, yyyy HH:mm")
+                                            </span>
+                                        </div>
+
+                                        @if (borrow.FromDate != null && borrow.ToDate != null)
+                                        {
+                                            var fromDate = borrow.FromDate.Value.ToDateTime().ToLocalTime();
+                                            var toDate = borrow.ToDate.Value.ToDateTime().ToLocalTime();
+                                            <div class="borrow-info-item">
+                                                <span class="borrow-info-label">
+                                                    <i class="fas fa-calendar-alt"></i> Requested Period
+                                                </span>
+                                                <span class="borrow-info-value">
+                                                    @fromDate.ToString("MMM dd") - @toDate.ToString("MMM dd, yyyy")
+                                                </span>
+                                            </div>
+                                        }
+
+                                        <div class="borrow-info-item">
+                                            <span class="borrow-info-label">
+                                                <i class="fas fa-hourglass-half"></i> Days Remaining
+                                            </span>
+                                            <span class="borrow-info-value" style="@(isOverdue ? "color: #dc2626; font-weight: 700;" : isUrgent ? "color: #d97706; font-weight: 700;" : "color: #059669; font-weight: 600;")">
+                                                @if (isOverdue)
+                                                {
+                                                    <span>@Math.Abs(daysUntilDue) day(s) overdue</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@daysUntilDue day(s)</span>
+                                                }
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+
+                                @if (borrow.Status == "approved" && !string.IsNullOrEmpty(borrow.QrCodeUrl))
+                                {
+                                    <div class="qr-section">
+                                        <h4>
+                                            <i class="fas fa-qrcode"></i> QR Code
+                                        </h4>
+                                        <img src="@borrow.QrCodeUrl" alt="QR Code" class="qr-code-image" id="qrImage_@borrow.Id" />
+                                        <div style="margin-top: 1rem;">
+                                            <button onclick="downloadQRCode('@borrow.Id', '@borrow.QrCodeUrl', '@borrow.ProductName')" class="btn btn-primary">
+                                                <i class="fas fa-download"></i> Download QR
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (borrow.Status == "approved" && borrow.ReturnDate == null)
+                                {
+                                    <div class="return-button-section">
+                                        <button type="button" onclick="showReturnModal('@borrow.Id', '@borrow.ProductName')" class="btn btn-return">
+                                            <i class="fas fa-undo"></i> Request Return
+                                        </button>
+                                    </div>
+                                }
+                                else if (borrow.Status == "returned")
+                                {
+                                    <div class="return-button-section">
+                                        <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05)); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                                            <span class="badge badge-success" style="font-size: 0.85rem;">
+                                                <i class="fas fa-check-circle"></i> Successfully Returned
+                                            </span>
+                                            @if (borrow.ReturnDate != null)
+                                            {
+                                                <p style="margin-top: 0.75rem; color: #059669; font-size: 0.9rem; font-weight: 500; margin-bottom: 0;">
+                                                    @borrow.ReturnDate.Value.ToDateTime().ToLocalTime().ToString("MMM dd, yyyy HH:mm")
+                                                </p>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                                else if (borrow.Status == "return_requested")
+                                {
+                                    <div class="return-button-section">
+                                        <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05)); border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                                            <span class="badge badge-info" style="font-size: 0.85rem;">
+                                                <i class="fas fa-clock"></i> Return Request Submitted
+                                            </span>
+                                            <p style="margin-top: 0.75rem; color: #3b82f6; font-size: 0.85rem; margin-bottom: 0;">
+                                                Awaiting admin confirmation
+                                            </p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+
+    <!-- Return Request Modal -->
+    <div id="returnModal" class="return-modal">
+        <div class="return-modal-content">
+            <div class="return-modal-header">
+                <h3><i class="fas fa-undo"></i> Return Request</h3>
+                <button type="button" onclick="closeReturnModal()" class="return-modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="return-modal-body">
+                <p><strong>Item to Return:</strong> <span id="itemName"></span></p>
+                <div class="return-instructions">
+                    <p><i class="fas fa-info-circle"></i> <strong>Return Instructions</strong></p>
+                    <p>Please contact the administrator or visit the admin office to complete the return process.</p>
+                    <p>You will receive an email notification once your return has been processed.</p>
+                </div>
+            </div>
+            <div class="return-modal-footer">
+                <form id="returnForm" method="post" asp-page-handler="RequestReturn">
+                    <input type="hidden" name="requestId" id="returnRequestId" />
+                    <button type="button" onclick="closeReturnModal()" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-return" style="width: auto; min-width: 180px;">
+                        <i class="fas fa-check"></i> Confirm Return
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function downloadQRCode(borrowId, qrUrl, productName) {
+            const img = document.getElementById('qrImage_' + borrowId);
+            if (!img) return;
+
+            const link = document.createElement('a');
+            link.href = qrUrl;
+            link.download = `QRCode_${productName.replace(/[^a-z0-9]/gi, '_')}_${borrowId}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showReturnModal(requestId, productName) {
+            const modal = document.getElementById('returnModal');
+            const itemNameSpan = document.getElementById('itemName');
+            const requestIdInput = document.getElementById('returnRequestId');
+
+            if (modal && itemNameSpan && requestIdInput) {
+                itemNameSpan.textContent = productName;
+                requestIdInput.value = requestId;
+                modal.style.display = 'flex';
+                setTimeout(() => modal.classList.add('show'), 10);
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeReturnModal() {
+            const modal = document.getElementById('returnModal');
+            if (modal) {
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }, 300);
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('returnModal');
+            if (event.target === modal) {
+                closeReturnModal();
+            }
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeReturnModal();
+            }
+        });
+
+        function toggleDarkMode() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', body.classList.contains('dark-mode') ? 'enabled' : 'disabled');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+            }
+        });
+    </script>
+</body>
+</html>

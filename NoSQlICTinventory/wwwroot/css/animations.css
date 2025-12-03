@@ -1,0 +1,113 @@
+/* ============================================
+   ANIMATION CONTAINERS
+   ============================================ */
+
+/* Text Animation Container */
+.animation-container {
+    display: inline-block;
+    overflow: hidden;
+    position: relative;
+}
+
+.animation-container .letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: letterFadeIn 0.6s ease forwards;
+}
+
+@keyframes letterFadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Stagger animation for multiple letters */
+.animation-container .letter:nth-child(1) { animation-delay: 0.1s; }
+.animation-container .letter:nth-child(2) { animation-delay: 0.15s; }
+.animation-container .letter:nth-child(3) { animation-delay: 0.2s; }
+.animation-container .letter:nth-child(4) { animation-delay: 0.25s; }
+.animation-container .letter:nth-child(5) { animation-delay: 0.3s; }
+.animation-container .letter:nth-child(6) { animation-delay: 0.35s; }
+.animation-container .letter:nth-child(7) { animation-delay: 0.4s; }
+.animation-container .letter:nth-child(8) { animation-delay: 0.45s; }
+.animation-container .letter:nth-child(9) { animation-delay: 0.5s; }
+.animation-container .letter:nth-child(10) { animation-delay: 0.55s; }
+.animation-container .letter:nth-child(n+11) { animation-delay: 0.6s; }
+
+/* Smooth text reveal */
+.text-reveal {
+    overflow: hidden;
+    display: inline-block;
+}
+
+.text-reveal span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(100%);
+    animation: textReveal 0.8s ease forwards;
+}
+
+@keyframes textReveal {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Icon animation container */
+.icon-animation {
+    display: inline-block;
+    animation: iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+/* Number counter animation */
+.number-counter {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+}
+
+.counter-animate {
+    animation: counterPop 0.5s ease;
+}
+
+@keyframes counterPop {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,39 @@
+/* Sidebar Fix - Force maroon gradient matching login page and prevent Users highlighting */
+.sidebar {
+    background: linear-gradient(135deg, #800020 0%, #5c0017 50%, #1a365d 100%) !important;
+    border-right: none !important;
+    box-shadow: 4px 0 25px rgba(128, 0, 32, 0.4) !important;
+}
+
+/* Prevent Users link from being highlighted when not on Dashboard */
+.nav-item .nav-link.scroll-link.active,
+.nav-item .nav-link[href="#user-management-section"].active {
+    background: transparent !important;
+    border-left: 3px solid transparent !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Only highlight if actually on Dashboard page */
+body:not([data-page="/Admin/Dashboard"]) .nav-item .nav-link.scroll-link {
+    background: transparent !important;
+}
+
+/* Status chip dark mode fix */
+body.dark-mode .status-chip.available {
+    background: rgba(139, 38, 53, 0.3) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(139, 38, 53, 0.6) !important;
+}
+
+body.dark-mode .status-chip.broken {
+    background: rgba(139, 38, 53, 0.25) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(139, 38, 53, 0.5) !important;
+}
+
+body.dark-mode .status-chip.overdue {
+    background: rgba(239, 68, 68, 0.25) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(239, 68, 68, 0.5) !important;
+}
+

@@ -1,0 +1,281 @@
+@page
+@model NoSQlICTinventory.Pages.Admin.Products.CreateModel
+@{
+    ViewData["Title"] = "Create Product";
+    var userRole = User.FindFirst("role")?.Value ?? "";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Product - CWTP Asset Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/create-product.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-refine-overrides.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/text-color-fix.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+</head>
+<body>
+    @if (userRole == "editor")
+    {
+        @await Html.PartialAsync("_EditorSidebar")
+    }
+    else
+    {
+        @await Html.PartialAsync("_AdminSidebar")
+    }
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/Admin/Dashboard"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="/Admin/Products">Products</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Create</span>
+        </div>
+
+        <div class="enhanced-table-card">
+            <div class="enhanced-table-header blue">
+                <div class="enhanced-table-title">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Create New Product</span>
+                </div>
+            </div>
+            <div class="enhanced-table-body">
+                <form method="post" id="createProductForm">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle" style="margin-right: 0.5rem;"></i>
+                            <strong>Please fix the following errors:</strong>
+                            <ul style="margin: 0.75rem 0 0 1.5rem; padding: 0;">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <div class="form-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 3rem;">
+                        <!-- Left Column - Form Fields -->
+                        <div class="form-fields">
+                            <!-- Row 1: Name and Category -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                                <div class="form-group">
+                                    <label asp-for="Product.Name">
+                                        <i class="fas fa-tag"></i> Product Name <span>*</span>
+                                    </label>
+                                    <input asp-for="Product.Name" class="form-control" placeholder="Enter product name" required />
+                                    <span asp-validation-for="Product.Name" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="Product.Category">
+                                        <i class="fas fa-folder"></i> Category <span>*</span>
+                                    </label>
+                                    <div class="category-select-wrapper">
+                                        <select asp-for="Product.Category" id="categorySelect" class="form-control" required onchange="updateImagePreview()">
+                                            <option value="">Select Category</option>
+                                            @foreach (var category in Model.Categories)
+                                            {
+                                                <option value="@category">@category</option>
+                                            }
+                                        </select>
+                                        <a asp-page="/Admin/Categories" class="btn btn-info btn-sm" style="white-space: nowrap;">
+                                            <i class="fas fa-cog"></i> Manage
+                                        </a>
+                                    </div>
+                                    <span asp-validation-for="Product.Category" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Description -->
+                            <div class="form-group">
+                                <label asp-for="Product.Description">
+                                    <i class="fas fa-align-left"></i> Description <span>*</span>
+                                </label>
+                                <textarea asp-for="Product.Description" class="form-control" rows="5" placeholder="Enter product description..." required></textarea>
+                                <span asp-validation-for="Product.Description" class="text-danger"></span>
+                            </div>
+
+                            <!-- Row 3: Quantity -->
+                            <div class="form-group">
+                                <label asp-for="Product.Quantity">
+                                    <i class="fas fa-layer-group"></i> Quantity <span>*</span>
+                                </label>
+                                <input asp-for="Product.Quantity" type="number" min="0" class="form-control" placeholder="Enter quantity" required />
+                                <span asp-validation-for="Product.Quantity" class="text-danger"></span>
+                            </div>
+
+                            <!-- Row 4: Image URL -->
+                            <div class="form-group">
+                                <label asp-for="Product.ImageUrl">
+                                    <i class="fas fa-image"></i> Product Image URL
+                                </label>
+                                <input asp-for="Product.ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" oninput="updateImagePreview()" />
+                                <p class="form-helper">
+                                    <i class="fas fa-info-circle"></i>
+                                    Enter the full URL of the product image. If left empty, a default image will be assigned based on category.
+                                </p>
+                                <span asp-validation-for="Product.ImageUrl" class="text-danger"></span>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="btn-group">
+                                <a asp-page="/Admin/Products" class="btn btn-secondary btn-lg">
+                                    <i class="fas fa-arrow-left"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                    <i class="fas fa-save"></i> Create Product
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column - Image Preview -->
+                        <div class="data-card">
+                           
+                            <div class="data-card-body">
+                                <div id="imagePreview">
+                                    <div class="placeholder-icon">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                    <p>Enter image URL or select category<br>to see preview</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Category default images
+        const categoryImages = {
+            'Laptop': 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=300&fit=crop',
+            'Desktop': 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=300&fit=crop',
+            'Camera': 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=300&fit=crop',
+            'Printer': 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=400&h=300&fit=crop',
+            'Monitor': 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400&h=300&fit=crop',
+            'Projector': 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=400&h=300&fit=crop',
+            'Tablet': 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=300&fit=crop',
+            'Phone': 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=300&fit=crop',
+            'Speaker': 'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=400&h=300&fit=crop',
+            'Other': 'https://images.unsplash.com/photo-1563013544-6ae67c8e4e5a?w=400&h=300&fit=crop'
+        };
+
+        function updateImagePreview() {
+            const category = document.getElementById('categorySelect').value;
+            const imageUrl = document.querySelector('input[name="Product.ImageUrl"]').value.trim();
+            const previewDiv = document.getElementById('imagePreview');
+
+            if (imageUrl) {
+                previewDiv.innerHTML = `
+                    <img src="${imageUrl}" alt="Product Preview"
+                         onerror="this.onerror=null; this.src='${categoryImages[category] || categoryImages['Other']}';" />
+                    <p><strong>Custom Image</strong><br>From URL</p>
+                `;
+            } else if (category && categoryImages[category]) {
+                previewDiv.innerHTML = `
+                    <img src="${categoryImages[category]}" alt="${category} Preview" />
+                    <p><strong>${category}</strong><br>Default category image</p>
+                `;
+            } else {
+                previewDiv.innerHTML = `
+                    <div class="placeholder-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <p>Enter image URL or select category<br>to see preview</p>
+                `;
+            }
+        }
+
+        // Form submission with loading state
+        document.getElementById('createProductForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.classList.add('btn-loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            submitBtn.disabled = true;
+        });
+
+        // Dark mode functionality
+        function toggleDarkMode() {
+            const body = document.body;
+            const darkModeToggle = document.getElementById('darkModeToggle');
+
+            body.classList.toggle('dark-mode');
+
+            if (body.classList.contains('dark-mode')) {
+                localStorage.setItem('darkMode', 'enabled');
+                if (darkModeToggle) {
+                    const icon = darkModeToggle.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('fa-moon');
+                        icon.classList.add('fa-sun');
+                    }
+                }
+            } else {
+                localStorage.setItem('darkMode', 'disabled');
+                if (darkModeToggle) {
+                    const icon = darkModeToggle.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('fa-sun');
+                        icon.classList.add('fa-moon');
+                    }
+                }
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check dark mode preference
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                const darkModeToggle = document.getElementById('darkModeToggle');
+                if (darkModeToggle) {
+                    const icon = darkModeToggle.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('fa-moon');
+                        icon.classList.add('fa-sun');
+                    }
+                }
+            }
+
+            // Add input animations
+            const inputs = document.querySelectorAll('.form-control');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('focused');
+                });
+            });
+
+            // Initialize preview if values exist
+            updateImagePreview();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + S to submit
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                document.getElementById('createProductForm').submit();
+            }
+            // Escape to cancel
+            if (e.key === 'Escape') {
+                window.location.href = '/Admin/Products';
+            }
+        });
+    </script>
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+</body>
+</html>

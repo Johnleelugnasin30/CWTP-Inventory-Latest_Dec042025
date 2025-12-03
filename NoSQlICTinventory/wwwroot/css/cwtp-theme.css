@@ -1,0 +1,723 @@
+/* ============================================
+   CWTP Asset Inventory - Unified Theme
+   Applied across all pages for consistency
+   ============================================ */
+
+/* CSS Variables - CWTP Brand Colors - Maroon Only */
+:root {
+    /* Brand Colors - Maroon Only */
+    --cwtp-maroon: #8B2635;
+    --cwtp-maroon-light: #A8324D;
+    --cwtp-maroon-lighter: #C45A6F;
+    --cwtp-maroon-dark: #6B1D28;
+    --cwtp-maroon-darker: #5A1A23;
+    /* Use maroon variations for all accents */
+    --cwtp-forest: #8B2635;
+    --cwtp-forest-light: #A8324D;
+    --cwtp-forest-dark: #6B1D28;
+    --cwtp-gold: #A8324D;
+    --cwtp-gold-light: #C45A6F;
+    --cwtp-gold-dark: #8B2635;
+    --cwtp-navy: #6B1D28;
+    --cwtp-navy-light: #8B2635;
+    /* Remove colorful accents - use maroon variations */
+    --accent-purple: #A8324D;
+    --accent-purple-light: #C45A6F;
+    --accent-pink: #A8324D;
+    --accent-cyan: #8B2635;
+    --accent-emerald: #6B1D28;
+    /* UI Colors */
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+    --border-color: #e2e8f0;
+    --input-bg: #f8fafc;
+    --input-border: #cbd5e1;
+    --input-focus: var(--cwtp-maroon);
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    --shadow-glow: 0 0 40px rgba(139, 38, 53, 0.15);
+    --shadow-glow-maroon: 0 0 40px rgba(139, 38, 53, 0.2);
+    --shadow-glow-gold: 0 0 40px rgba(139, 38, 53, 0.18);
+}
+
+/* Dark Mode Variables */
+body.dark-mode {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #64748b;
+    --border-color: #334155;
+    --input-bg: #1e293b;
+    --input-border: #475569;
+}
+
+/* Reset & Base */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ============================================
+   Animated Background
+   ============================================ */
+
+.animated-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -2;
+    background: linear-gradient(135deg, #faf5f6 0%, #f8f2f3 25%, #f5eff0 50%, #f8f2f3 75%, #faf5f6 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 20s ease infinite;
+}
+
+@keyframes gradientShift {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    25% {
+        background-position: 100% 50%;
+    }
+    50% {
+        background-position: 100% 100%;
+    }
+    75% {
+        background-position: 0% 100%;
+    }
+}
+
+.background-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at 20% 20%, rgba(139, 38, 53, 0.04) 0%, transparent 50%), 
+                radial-gradient(ellipse at 80% 80%, rgba(139, 38, 53, 0.03) 0%, transparent 50%), 
+                radial-gradient(ellipse at 40% 60%, rgba(107, 29, 40, 0.02) 0%, transparent 50%);
+    animation: overlayPulse 15s ease-in-out infinite;
+}
+
+@keyframes overlayPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+/* Floating Particles - Maroon Only */
+.animated-background::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: radial-gradient(2px 2px at 100px 50px, rgba(139, 38, 53, 0.15), transparent), 
+                       radial-gradient(2px 2px at 200px 150px, rgba(168, 50, 77, 0.12), transparent), 
+                       radial-gradient(2px 2px at 300px 250px, rgba(107, 29, 40, 0.15), transparent);
+    background-size: 600px 500px;
+    animation: particleFloat 30s linear infinite;
+    opacity: 0.4;
+}
+
+@keyframes particleFloat {
+    0% {
+        transform: translateY(0) translateX(0);
+    }
+    50% {
+        transform: translateY(-50px) translateX(30px);
+    }
+    100% {
+        transform: translateY(0) translateX(0);
+    }
+}
+
+/* ============================================
+   Buttons - CWTP Theme
+   ============================================ */
+
+.btn-primary,
+.hero-btn-primary,
+.submit-button {
+    background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+    color: #ffffff;
+    padding: 1.1rem 2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(139, 38, 53, 0.35);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::before,
+.hero-btn-primary::before,
+.submit-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.6s ease;
+}
+
+.btn-primary:hover,
+.hero-btn-primary:hover,
+.submit-button:hover {
+    background: linear-gradient(135deg, var(--cwtp-maroon-light), var(--cwtp-maroon));
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(139, 38, 53, 0.45), 0 0 30px rgba(139, 38, 53, 0.2);
+}
+
+.btn-primary:hover::before,
+.hero-btn-primary:hover::before,
+.submit-button:hover::before {
+    left: 100%;
+}
+
+.btn-secondary,
+.hero-btn-secondary {
+    background: transparent;
+    color: var(--cwtp-maroon);
+    border: 2px solid var(--cwtp-maroon);
+    padding: 1.1rem 2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-radius: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-secondary:hover,
+.hero-btn-secondary:hover {
+    background: var(--cwtp-maroon);
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(128, 0, 32, 0.3);
+}
+
+/* ============================================
+   Cards - CWTP Theme
+   ============================================ */
+
+.data-card,
+.kpi-card {
+    background: var(--bg-secondary);
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.data-card::before,
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--cwtp-maroon), var(--cwtp-maroon-light), var(--cwtp-maroon-dark));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+}
+
+.data-card:hover,
+.kpi-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl), var(--shadow-glow-maroon);
+    border-color: rgba(139, 38, 53, 0.2);
+}
+
+.data-card:hover::before,
+.kpi-card:hover::before {
+    transform: scaleX(1);
+}
+
+.data-card-header {
+    background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+    padding: 1.5rem 2rem;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+}
+
+.data-card-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    transform: rotate(45deg);
+    animation: shimmer 4s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%) rotate(45deg);
+    }
+    100% {
+        transform: translateX(100%) rotate(45deg);
+    }
+}
+
+.data-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.data-card-title i {
+    font-size: 1.75rem;
+    opacity: 0.9;
+}
+
+/* ============================================
+   Form Elements - CWTP Theme
+   ============================================ */
+
+.form-group {
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 2px solid var(--input-border);
+    border-radius: 14px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+}
+
+.form-group input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-group input:hover {
+    border-color: var(--cwtp-maroon-light);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--cwtp-maroon);
+    background: var(--bg-secondary);
+    box-shadow: 0 0 0 4px rgba(139, 38, 53, 0.1), 0 4px 12px rgba(139, 38, 53, 0.08);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   Alerts - CWTP Theme
+   ============================================ */
+
+.alert {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    animation: alertSlideIn 0.4s ease;
+}
+
+@keyframes alertSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.1), rgba(220, 38, 38, 0.05));
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    color: #dc2626;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, rgba(139, 38, 53, 0.1), rgba(139, 38, 53, 0.05));
+    border: 1px solid rgba(139, 38, 53, 0.2);
+    color: var(--cwtp-maroon);
+}
+
+.alert-info {
+    background: linear-gradient(135deg, rgba(107, 29, 40, 0.1), rgba(107, 29, 40, 0.05));
+    border: 1px solid rgba(107, 29, 40, 0.2);
+    color: var(--cwtp-maroon-dark);
+}
+
+/* ============================================
+   KPI Cards - CWTP Theme
+   ============================================ */
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.kpi-card {
+    background: var(--bg-secondary);
+    border-radius: 20px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow-md);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    border-radius: 20px 20px 0 0;
+}
+
+.kpi-card:nth-child(1)::before {
+    background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+}
+
+.kpi-card:nth-child(2)::before {
+    background: linear-gradient(135deg, var(--cwtp-maroon-light), var(--cwtp-maroon));
+}
+
+.kpi-card:nth-child(3)::before {
+    background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-darker));
+}
+
+.kpi-card:nth-child(4)::before {
+    background: linear-gradient(135deg, var(--cwtp-maroon-dark), var(--cwtp-maroon));
+}
+
+.kpi-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl), var(--shadow-glow);
+}
+
+.kpi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.kpi-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    transition: all 0.4s ease;
+}
+
+.kpi-card:nth-child(1) .kpi-icon {
+    background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+    box-shadow: 0 8px 20px rgba(139, 38, 53, 0.3);
+}
+
+.kpi-card:nth-child(2) .kpi-icon {
+    background: linear-gradient(135deg, var(--cwtp-maroon-light), var(--cwtp-maroon));
+    box-shadow: 0 8px 20px rgba(168, 50, 77, 0.3);
+}
+
+.kpi-card:nth-child(3) .kpi-icon {
+    background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-darker));
+    box-shadow: 0 8px 20px rgba(139, 38, 53, 0.3);
+}
+
+.kpi-card:nth-child(4) .kpi-icon {
+    background: linear-gradient(135deg, var(--cwtp-maroon-dark), var(--cwtp-maroon));
+    box-shadow: 0 8px 20px rgba(107, 29, 40, 0.3);
+}
+
+.kpi-card:hover .kpi-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.kpi-value {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+}
+
+.kpi-label {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+/* ============================================
+   Breadcrumb - CWTP Theme
+   ============================================ */
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    font-size: 0.95rem;
+    border: 1px solid var(--border-color);
+}
+
+.breadcrumb a {
+    color: var(--cwtp-maroon);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.breadcrumb a:hover {
+    color: var(--cwtp-maroon-light);
+}
+
+.breadcrumb-separator {
+    color: var(--text-muted);
+    font-weight: 300;
+}
+
+.breadcrumb span:last-child {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* ============================================
+   Tables - CWTP Theme
+   ============================================ */
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table thead th {
+    background: linear-gradient(135deg, rgba(128, 0, 32, 0.1), rgba(128, 0, 32, 0.05));
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--cwtp-maroon);
+}
+
+.data-table thead th i {
+    color: var(--cwtp-maroon);
+    margin-right: 0.5rem;
+}
+
+.data-table tbody td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.data-table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.data-table tbody tr:hover {
+    background: rgba(139, 38, 53, 0.05);
+}
+
+/* ============================================
+   Badges - CWTP Theme
+   ============================================ */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, rgba(139, 38, 53, 0.15), rgba(139, 38, 53, 0.1));
+    color: var(--cwtp-maroon);
+    border: 1px solid rgba(139, 38, 53, 0.3);
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, rgba(168, 50, 77, 0.15), rgba(168, 50, 77, 0.1));
+    color: var(--cwtp-maroon-light);
+    border: 1px solid rgba(168, 50, 77, 0.3);
+}
+
+.badge-danger {
+    background: linear-gradient(135deg, rgba(107, 29, 40, 0.15), rgba(107, 29, 40, 0.1));
+    color: var(--cwtp-maroon-dark);
+    border: 1px solid rgba(107, 29, 40, 0.3);
+}
+
+.badge-info {
+    background: linear-gradient(135deg, rgba(139, 38, 53, 0.12), rgba(139, 38, 53, 0.08));
+    color: var(--cwtp-maroon);
+    border: 1px solid rgba(139, 38, 53, 0.25);
+}
+
+/* ============================================
+   Scrollbar - CWTP Theme
+   ============================================ */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, var(--cwtp-maroon-light), var(--cwtp-maroon));
+}
+
+/* ============================================
+   Selection - CWTP Theme
+   ============================================ */
+
+::selection {
+    background: var(--cwtp-maroon);
+    color: #ffffff;
+}
+
+body.dark-mode ::selection {
+    background: var(--cwtp-maroon-light);
+    color: #ffffff;
+}
+
+/* ============================================
+   Focus States - Accessibility
+   ============================================ */
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.submit-button:focus-visible,
+.form-group input:focus-visible {
+    outline: 3px solid var(--cwtp-maroon-light);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   Reduced Motion
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+
+
+
+
+
+
+

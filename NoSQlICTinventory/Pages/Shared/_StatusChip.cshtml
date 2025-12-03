@@ -1,0 +1,54 @@
+@* Status Chip Component *@
+@{
+    string status = ViewData["Status"] as string ?? "";
+    string? customClass = ViewData["CustomClass"] as string;
+}
+
+@{
+    string chipClass = "status-chip";
+    string statusLower = status.ToLower().Replace(" ", "-");
+    
+    // Map status to chip class
+    if (statusLower.Contains("available") || statusLower.Contains("approved") || statusLower.Contains("returned"))
+    {
+        chipClass += " available";
+    }
+    else if (statusLower.Contains("pending"))
+    {
+        chipClass += " pending";
+    }
+    else if (statusLower.Contains("return-requested") || statusLower.Contains("return requested"))
+    {
+        chipClass += " return-requested";
+    }
+    else if (statusLower.Contains("overdue") || statusLower.Contains("not-returned") || statusLower.Contains("not yet returned") || statusLower.Contains("borrowed") || statusLower.Contains("empty"))
+    {
+        chipClass += " overdue";
+    }
+    else if (statusLower.Contains("broken"))
+    {
+        chipClass += " broken";
+    }
+    
+    if (!string.IsNullOrEmpty(customClass))
+    {
+        chipClass += " " + customClass;
+    }
+    
+    // Short label mapping
+    string displayLabel = status;
+    if (statusLower.Contains("return-requested") || statusLower.Contains("return requested"))
+    {
+        displayLabel = "Return Requested";
+    }
+    else if (statusLower.Contains("not-returned") || statusLower.Contains("not yet returned"))
+    {
+        displayLabel = "Not Returned";
+    }
+}
+
+<span class="@chipClass">@displayLabel</span>
+
+
+
+

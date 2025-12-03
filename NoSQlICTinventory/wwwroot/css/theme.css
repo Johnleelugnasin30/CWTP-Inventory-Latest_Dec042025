@@ -1,0 +1,122 @@
+/* ============================================
+   Theme-Aware Icon Colors
+   Single source of truth for icon colors
+   ============================================ */
+
+/* Light Mode */
+:root,
+html[data-theme="light"],
+html:not([data-theme="dark"]) {
+    --icon-color: #1e293b;
+    --text-color: #1e293b;
+}
+
+/* Dark Mode */
+html[data-theme="dark"],
+html.theme-dark,
+body.dark-mode {
+    --icon-color: #e5e7eb;
+    --text-color: #e5e7eb;
+}
+
+/* Apply icon colors to all Font Awesome icons */
+.fa,
+.fas,
+.far,
+.fal,
+.fab,
+[class*="fa-"],
+[class^="fa-"],
+i[class*="fa-"],
+i[class^="fa-"] {
+    color: var(--icon-color, inherit);
+}
+
+/* Calendar icons specifically */
+.fa-calendar,
+.fa-calendar-alt,
+.fa-calendar-days,
+.fa-regular.fa-calendar {
+    color: var(--icon-color, #1e293b);
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] .fa-calendar,
+html.theme-dark .fa-calendar,
+html[data-theme="dark"] .fa-calendar-alt,
+html.theme-dark .fa-calendar-alt,
+html[data-theme="dark"] .fa-calendar-days,
+html.theme-dark .fa-calendar-days,
+html[data-theme="dark"] .fa-regular.fa-calendar,
+html.theme-dark .fa-regular.fa-calendar {
+    color: var(--icon-color, #e5e7eb);
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+/* Icons inside inputs */
+input[type="datetime-local"] ~ .date-input-icons .fa,
+input[type="date"] ~ .date-input-icons .fa,
+.date-input-icons .fa {
+    color: var(--icon-color, #1e293b);
+}
+
+/* Dark mode overrides for icons */
+html[data-theme="dark"] .fa,
+html.theme-dark .fa,
+html[data-theme="dark"] .fas,
+html.theme-dark .fas,
+html[data-theme="dark"] .far,
+html.theme-dark .far,
+html[data-theme="dark"] .fal,
+html.theme-dark .fal,
+html[data-theme="dark"] .fab,
+html.theme-dark .fab,
+html[data-theme="dark"] [class*="fa-"],
+html.theme-dark [class*="fa-"],
+html[data-theme="dark"] [class^="fa-"],
+html.theme-dark [class^="fa-"],
+body.dark-mode .fa,
+body.dark-mode .fas,
+body.dark-mode .far,
+body.dark-mode .fal,
+body.dark-mode .fab,
+body.dark-mode [class*="fa-"],
+body.dark-mode [class^="fa-"] {
+    color: var(--icon-color, #e5e7eb);
+}
+
+/* Ensure icons are visible */
+.fa,
+.fas,
+.far,
+.fal,
+.fab {
+    opacity: 1 !important;
+}
+
+/* Success/Error alert icons */
+.alert-success .fa,
+.alert-success i {
+    color: #10b981;
+}
+
+.alert-danger .fa,
+.alert-danger i {
+    color: #ef4444;
+}
+
+html[data-theme="dark"] .alert-success .fa,
+html[data-theme="dark"] .alert-success i,
+body.dark-mode .alert-success .fa,
+body.dark-mode .alert-success i {
+    color: #a7f3d0;
+}
+
+html[data-theme="dark"] .alert-danger .fa,
+html[data-theme="dark"] .alert-danger i,
+body.dark-mode .alert-danger .fa,
+body.dark-mode .alert-danger i {
+    color: #fecaca;
+}
+

@@ -1,0 +1,87 @@
+@page
+@model NoSQlICTinventory.Pages.User.LoginHistoryModel
+@{
+    ViewData["Title"] = "My Login History";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Login History - CWTP Asset Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+</head>
+<body>
+    @await Html.PartialAsync("_UserSidebar")
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/User/Products"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="/User/Settings"><i class="fas fa-cog"></i> Settings</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>Login History</span>
+        </div>
+
+        <div class="data-card">
+            <div class="data-card-header">
+                <div class="data-card-title">
+                    <i class="fas fa-history"></i> My Login History
+                </div>
+            </div>
+            <div class="data-card-body">
+                @if (Model.LoginHistory.Any())
+                {
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-clock"></i> Login Time</th>
+                                    <th><i class="fas fa-calendar-alt"></i> Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var login in Model.LoginHistory)
+                                {
+                                    var loginDate = login.Timestamp.ToDateTime().ToLocalTime();
+                                    <tr>
+                                        <td><span class="login-time">@loginDate.ToString("HH:mm:ss")</span></td>
+                                        <td><span class="login-date">@loginDate.ToString("MMM dd, yyyy")</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-history"></i></div>
+                        <div class="empty-state-title">No Login History Found</div>
+                        <div class="empty-state-text">Your login history will appear here once you start logging in.</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

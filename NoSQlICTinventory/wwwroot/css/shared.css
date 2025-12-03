@@ -1,0 +1,450 @@
+/* ============================================
+   SHARED STYLES - Desktop First Design
+   Applied across all pages for consistency
+   ============================================ */
+
+:root {
+    --primary-maroon: #8B2635;
+    --primary-green: #2d6a4f;
+    --accent-gold: #d4a574;
+    --deep-navy: #1e3a5f;
+    --soft-white: #fafbfc;
+    --glass-white: rgba(255, 255, 255, 0.95);
+    --shadow-dark: rgba(0, 0, 0, 0.15);
+    --text-primary: #2c3e50;
+    --text-secondary: #546e7a;
+    --gradient-primary: linear-gradient(135deg, #2d6a4f 0%, #1e3a5f 100%);
+    --gradient-secondary: linear-gradient(135deg, #8B2635 0%, #d4a574 100%);
+    --gradient-animated: linear-gradient(-45deg, #2d6a4f, #1e3a5f, #8B2635, #d4a574);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-primary);
+    overflow-x: hidden;
+}
+
+/* ============================================
+   NAVIGATION BAR - Desktop Optimized
+   ============================================ */
+.landing-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--glass-white);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.landing-nav .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.25rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.brand:hover {
+    transform: scale(1.02);
+}
+
+.logo-container {
+    width: 75px;
+    height: 75px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    box-shadow: 0 4px 15px rgba(45, 106, 79, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.logo-container::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.logo-container img {
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+    object-fit: cover;
+    border-radius: 50%;
+    background: white;
+}
+
+.brand span {
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 3rem;
+    align-items: center;
+}
+
+.nav-links a:not(.btn) {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.25rem;
+    position: relative;
+    transition: all 0.3s ease;
+    padding: 0.5rem 0;
+}
+
+.nav-links a:not(.btn)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.nav-links a:not(.btn):hover {
+    color: var(--primary-green);
+}
+
+.nav-links a:not(.btn):hover::after {
+    width: 100%;
+}
+
+.nav-links .btn {
+    background: var(--gradient-primary);
+    color: white;
+    padding: 0.9rem 2.5rem;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(45, 106, 79, 0.3);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.nav-links .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(45, 106, 79, 0.4);
+}
+
+.nav-links .btn i {
+    font-size: 1.1rem;
+}
+
+/* ============================================
+   BUTTONS - Consistent Styling
+   ============================================ */
+.btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(45, 106, 79, 0.3);
+}
+
+.btn-secondary {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--text-primary);
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.btn-secondary:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   FORMS - Consistent Styling
+   ============================================ */
+.form-group {
+    margin-bottom: 1.8rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.8rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 1rem 1.3rem;
+    font-size: 1.1rem;
+    border: 2px solid #e0e6ed;
+    border-radius: 12px;
+    background: white;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.1);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #a0a9b8;
+}
+
+/* ============================================
+   ALERTS - Consistent Styling
+   ============================================ */
+.alert {
+    padding: 1rem 1.3rem;
+    border-radius: 12px;
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    animation: slideDown 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-danger {
+    background: #fee;
+    color: #c33;
+    border: 1px solid #fcc;
+}
+
+.alert-success {
+    background: #efe;
+    color: #3c3;
+    border: 1px solid #cfc;
+}
+
+.alert-info {
+    background: #e7f5ff;
+    color: #0066cc;
+    border: 1px solid #b3d9ff;
+}
+
+/* ============================================
+   BACK TO HOME BUTTON
+   ============================================ */
+.back-home {
+    margin-top: 3rem;
+    text-align: center;
+}
+
+.back-home a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1rem 2rem;
+    background: rgba(45, 106, 79, 0.1);
+    color: var(--primary-green);
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(45, 106, 79, 0.2);
+}
+
+.back-home a:hover {
+    background: var(--primary-green);
+    color: white;
+    transform: translateX(-5px);
+}
+
+/* ============================================
+   ANIMATED BACKGROUND
+   ============================================ */
+.animated-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    background: linear-gradient(-45deg, #2d6a4f, #1e3a5f, #8B2635, #d4a574);
+    background-size: 400% 400%;
+    animation: gradientAnimation 15s ease infinite;
+}
+
+@keyframes gradientAnimation {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.background-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(2px);
+}
+
+/* Theme-aware overlay for contrast */
+html[data-theme="dark"] .background-overlay {
+    background: rgba(11, 18, 32, 0.85);
+}
+
+html[data-theme="light"] .background-overlay,
+:root:not([data-theme="dark"]) .background-overlay {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+/* ============================================
+   RESPONSIVE - Desktop First
+   ============================================ */
+@media (max-width: 1400px) {
+    .landing-nav .container {
+        max-width: 1200px;
+        padding: 1.25rem 2.5rem;
+    }
+}
+
+@media (max-width: 1200px) {
+    .nav-links {
+        gap: 2rem;
+    }
+    
+    .brand span {
+        font-size: 1.5rem;
+    }
+    
+    .logo-container {
+        width: 65px;
+        height: 65px;
+    }
+}
+
+@media (max-width: 992px) {
+    .landing-nav .container {
+        padding: 1rem 2rem;
+    }
+    
+    .nav-links a:not(.btn) {
+        font-size: 1.1rem;
+    }
+    
+    .nav-links .btn {
+        font-size: 1rem;
+        padding: 0.75rem 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-links a:not(.btn) {
+        display: none;
+    }
+    
+    .brand span {
+        font-size: 1.3rem;
+    }
+    
+    .logo-container {
+        width: 55px;
+        height: 55px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

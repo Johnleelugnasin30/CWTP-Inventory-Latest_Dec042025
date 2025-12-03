@@ -1,0 +1,149 @@
+@page "/QR/ActionSelector/{id?}"
+@model NoSQlICTinventory.Pages.QR.ActionSelectorModel
+@{
+    ViewData["Title"] = "Select Action";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Action - QR Code</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .action-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .action-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-body {
+            padding: 2rem;
+        }
+
+        .action-grid {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-btn i {
+            font-size: 1.5rem;
+            width: 2rem;
+            text-align: center;
+        }
+
+        .action-btn form {
+            display: contents;
+        }
+
+        .action-btn button {
+            background: none;
+            border: none;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="action-card">
+        <div class="action-header">
+            <h1><i class="fas fa-qrcode"></i> Select Action</h1>
+            <p style="opacity: 0.9;">Choose what you want to do</p>
+        </div>
+        <div class="action-body">
+            <div class="action-grid">
+                @foreach (var action in Model.AvailableActions)
+                {
+                    var actionInfo = action.ToLower() switch
+                    {
+                        "view" => new { Icon = "fa-eye", Label = "View Details", Color = "#3b82f6" },
+                        "borrow" => new { Icon = "fa-hand-holding", Label = "Borrow Item", Color = "#10b981" },
+                        "return" => new { Icon = "fa-undo", Label = "Return Item", Color = "#10b981" },
+                        "manage" => new { Icon = "fa-cog", Label = "Manage", Color = "#667eea" },
+                        "checkin" => new { Icon = "fa-sign-in-alt", Label = "Check In", Color = "#f59e0b" },
+                        "checkout" => new { Icon = "fa-sign-out-alt", Label = "Check Out", Color = "#f59e0b" },
+                        _ => new { Icon = "fa-info-circle", Label = action, Color = "#718096" }
+                    };
+
+                    <form method="post" asp-page-handler="SelectAction">
+                        <input type="hidden" name="id" value="@Model.EntityId" />
+                        <input type="hidden" name="type" value="@Model.QrType" />
+                        <input type="hidden" name="action" value="@action" />
+                        <button type="submit" class="action-btn">
+                            <i class="fas @actionInfo.Icon"></i>
+                            <span>@actionInfo.Label</span>
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

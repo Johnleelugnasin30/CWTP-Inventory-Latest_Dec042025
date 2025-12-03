@@ -1,0 +1,365 @@
+/* ============================================
+   ENHANCED DARK MODE
+   Comprehensive dark mode styling
+   ============================================ */
+
+body.dark-mode {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+}
+
+/* Sidebar Dark Mode */
+body.dark-mode .sidebar {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    box-shadow: 2px 0 20px rgba(0,0,0,0.5);
+}
+
+body.dark-mode .nav-link {
+    color: rgba(255,255,255,0.85);
+}
+
+body.dark-mode .nav-link:hover {
+    background: rgba(255,255,255,0.1);
+    color: #ffffff;
+}
+
+body.dark-mode .nav-link.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff;
+}
+
+/* Header Dark Mode */
+body.dark-mode .header {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+body.dark-mode .header-nav a {
+    color: rgba(255,255,255,0.9);
+}
+
+body.dark-mode .header-nav a:hover {
+    color: #a78bfa;
+}
+
+body.dark-mode .header-icon {
+    color: rgba(255,255,255,0.8);
+}
+
+body.dark-mode .header-icon:hover {
+    background: rgba(255,255,255,0.15);
+    color: #ffffff;
+}
+
+/* Cards Dark Mode */
+body.dark-mode .data-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+body.dark-mode .kpi-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+body.dark-mode .stat-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+body.dark-mode .product-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+body.dark-mode .borrow-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Tables Dark Mode */
+body.dark-mode .data-table thead th {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #cbd5e1;
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+body.dark-mode .data-table tbody td {
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+body.dark-mode .data-table tbody tr:hover {
+    background: rgba(102, 126, 234, 0.1);
+}
+
+/* Forms Dark Mode */
+body.dark-mode .form-control,
+body.dark-mode .form-select,
+body.dark-mode textarea {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #e2e8f0;
+}
+
+body.dark-mode .form-control:focus,
+body.dark-mode .form-select:focus,
+body.dark-mode textarea:focus {
+    background: rgba(255,255,255,0.08);
+    border-color: #667eea;
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+}
+
+body.dark-mode .form-label {
+    color: #cbd5e1;
+}
+
+/* Buttons Dark Mode */
+body.dark-mode .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff;
+}
+
+body.dark-mode .btn-primary:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+}
+
+body.dark-mode .btn-secondary {
+    background: linear-gradient(135deg, #475569 0%, #64748b 100%);
+    color: #ffffff;
+}
+
+body.dark-mode .btn-danger {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+    color: #ffffff;
+}
+
+body.dark-mode .btn-success {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: #ffffff;
+}
+
+/* Badges Dark Mode */
+body.dark-mode .badge-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff;
+}
+
+body.dark-mode .badge-success {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: #ffffff;
+}
+
+body.dark-mode .badge-warning {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+    color: #ffffff;
+}
+
+body.dark-mode .badge-danger {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+    color: #ffffff;
+}
+
+body.dark-mode .badge-info {
+    background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+    color: #ffffff;
+}
+
+body.dark-mode .badge-secondary {
+    background: linear-gradient(135deg, #475569 0%, #64748b 100%);
+    color: #ffffff;
+}
+
+/* Alerts Dark Mode */
+body.dark-mode .alert-success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.2) 100%);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #6ee7b7;
+}
+
+body.dark-mode .alert-danger {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.2) 100%);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+}
+
+body.dark-mode .alert-info {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.2) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #93c5fd;
+}
+
+/* Breadcrumb Dark Mode */
+body.dark-mode .breadcrumb {
+    color: #cbd5e1;
+}
+
+body.dark-mode .breadcrumb a {
+    color: #a78bfa;
+}
+
+body.dark-mode .breadcrumb a:hover {
+    color: #c4b5fd;
+}
+
+body.dark-mode .breadcrumb-separator {
+    color: #64748b;
+}
+
+/* Text Colors Dark Mode */
+body.dark-mode .product-name,
+body.dark-mode .user-email,
+body.dark-mode .stat-value,
+body.dark-mode .kpi-card-value,
+body.dark-mode .data-card-title,
+body.dark-mode .empty-state-title {
+    color: #f1f5f9;
+}
+
+body.dark-mode .stat-label,
+body.dark-mode .kpi-card-title,
+body.dark-mode .description-text,
+body.dark-mode .reason-text,
+body.dark-mode .empty-state-text {
+    color: #cbd5e1;
+}
+
+/* Dropdowns Dark Mode */
+body.dark-mode .header-dropdown-menu {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+body.dark-mode .dropdown-item {
+    color: #e2e8f0;
+    border-bottom-color: rgba(255,255,255,0.1);
+}
+
+body.dark-mode .dropdown-item:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+body.dark-mode .dropdown-title {
+    color: #f1f5f9;
+}
+
+body.dark-mode .dropdown-item-title {
+    color: #e2e8f0;
+}
+
+body.dark-mode .dropdown-item-text {
+    color: #cbd5e1;
+}
+
+/* Modal Dark Mode */
+body.dark-mode .modal {
+    background: rgba(0,0,0,0.8);
+}
+
+body.dark-mode .modal-content {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+
+body.dark-mode .modal-title {
+    color: #f1f5f9;
+}
+
+body.dark-mode .modal-close {
+    color: #cbd5e1;
+}
+
+body.dark-mode .modal-close:hover {
+    color: #f1f5f9;
+}
+
+/* QR Code Section Dark Mode */
+body.dark-mode .qr-section {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+body.dark-mode .qr-code-image {
+    border-color: #667eea;
+    background: #ffffff;
+}
+
+/* Empty State Dark Mode */
+body.dark-mode .empty-state-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 15px 50px rgba(102, 126, 234, 0.4);
+}
+
+/* Chart Footer Dark Mode */
+body.dark-mode .chart-card-footer {
+    background: rgba(255,255,255,0.05);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    color: #cbd5e1;
+}
+
+/* User Avatar Dark Mode */
+body.dark-mode .user-avatar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Product Image Placeholder Dark Mode */
+body.dark-mode .product-image-placeholder,
+body.dark-mode .qr-placeholder {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.1);
+    color: #64748b;
+}
+
+/* Input Wrapper Dark Mode */
+body.dark-mode .input-wrapper {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+body.dark-mode .input-wrapper:focus-within {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+}
+
+/* Scrollbar Dark Mode */
+body.dark-mode ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+body.dark-mode ::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 5px;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

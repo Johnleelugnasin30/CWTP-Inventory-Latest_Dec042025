@@ -1,0 +1,378 @@
+@page
+@model NoSQlICTinventory.Pages.User.ProfileModel
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - CWTP Asset Inventory System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/coreui-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cwtp-theme.css" asp-append-version="true" />
+    <script src="~/js/header-functions.js" asp-append-version="true"></script>
+    <style>
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -2;
+            background: linear-gradient(135deg, #fdf2f4 0%, #fef9e7 25%, #f0fdf4 50%, #eff6ff 75%, #fdf2f8 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 20% 20%, rgba(128, 0, 32, 0.06) 0%, transparent 50%), 
+                        radial-gradient(ellipse at 80% 80%, rgba(34, 139, 34, 0.06) 0%, transparent 50%), 
+                        radial-gradient(ellipse at 40% 60%, rgba(255, 215, 0, 0.04) 0%, transparent 50%);
+            animation: overlayPulse 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        body.dark-mode {
+            background: var(--bg, #0b1220) !important;
+            color: var(--text, #e5e7eb);
+        }
+        
+        body.dark-mode::before,
+        body.dark-mode::after {
+            display: none;
+        }
+
+        .main-content {
+            padding: 2.5rem 3rem;
+            min-height: calc(100vh - 90px);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+            font-size: 1.15rem;
+            color: var(--text, #1e293b);
+        }
+        
+        body.dark-mode .breadcrumb {
+            color: var(--text, #e5e7eb);
+        }
+
+        .breadcrumb a {
+            color: var(--cwtp-maroon);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--cwtp-maroon-light);
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 2.5rem;
+            max-width: 800px;
+        }
+
+        body.dark-mode .data-card {
+            background: var(--surface, #0f172a);
+            border: 1px solid var(--border, #243043);
+            box-shadow: none;
+        }
+        
+        body.dark-mode .data-card-body {
+            background: var(--surface, #0f172a);
+            color: var(--text, #e5e7eb);
+        }
+
+        .data-card-header {
+            padding: 1.75rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 4s infinite;
+        }
+
+        @@keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .data-card-title {
+            position: relative;
+            z-index: 1;
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+            font-size: 1.65rem;
+            font-weight: 700;
+        }
+
+        .data-card-body {
+            padding: 2.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.75rem;
+            font-size: 1.15rem;
+        }
+
+        body.dark-mode .form-label {
+            color: var(--text, #e5e7eb);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        body.dark-mode .form-control {
+            background: #0b1526;
+            border: 1px solid var(--border, #243043);
+            color: var(--text, #e5e7eb);
+        }
+        
+        body.dark-mode .form-control:focus {
+            border-color: var(--border, #243043);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--cwtp-maroon);
+            box-shadow: 0 0 0 4px rgba(128, 0, 32, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cwtp-maroon), var(--cwtp-maroon-dark));
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.55);
+        }
+
+        .profile-info {
+            background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+
+        body.dark-mode .profile-info {
+            background: var(--panel, #111827);
+            border: 1px solid var(--border, #243043);
+        }
+
+        .profile-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        body.dark-mode .profile-info-item {
+            border-bottom-color: var(--border, #243043);
+        }
+        
+        body.dark-mode .profile-info-label {
+            color: var(--muted, #9aa4b2);
+        }
+        
+        body.dark-mode .profile-info-value {
+            color: var(--text, #e5e7eb);
+        }
+
+        .profile-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .profile-info-label {
+            font-weight: 600;
+            color: #718096;
+        }
+
+        .profile-info-value {
+            font-weight: 700;
+            color: #4a5568;
+        }
+
+        body.dark-mode .profile-info-value {
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_UserSidebar")
+
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="/User/Products"><i class="fas fa-home"></i> Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <span>My Profile</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> @Model.Message
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+            </div>
+        }
+
+        @if (Model.CurrentUser != null)
+        {
+            <div class="data-card">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <i class="fas fa-user-circle"></i> My Profile
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="profile-info">
+                        <div class="profile-info-item">
+                            <span class="profile-info-label"><i class="fas fa-envelope"></i> Email:</span>
+                            <span class="profile-info-value">@Model.CurrentUser.Email</span>
+                        </div>
+                        <div class="profile-info-item">
+                            <span class="profile-info-label"><i class="fas fa-user-tag"></i> Role:</span>
+                            <span class="profile-info-value">@Model.CurrentUser.Role</span>
+                        </div>
+                        <div class="profile-info-item">
+                            <span class="profile-info-label"><i class="fas fa-info-circle"></i> Status:</span>
+                            <span class="profile-info-value">@Model.CurrentUser.Status</span>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        <div class="form-group">
+                            <label asp-for="Nickname" class="form-label">
+                                <i class="fas fa-user"></i> Nickname
+                            </label>
+                            <input asp-for="Nickname" class="form-control" placeholder="Enter your nickname (optional)" />
+                            <small style="color: #718096; margin-top: 0.5rem; display: block;">This will be displayed in the welcome message</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ProfilePictureUrl" class="form-label">
+                                <i class="fas fa-image"></i> Profile Picture URL
+                            </label>
+                            <input asp-for="ProfilePictureUrl" type="url" class="form-control" placeholder="https://example.com/profile.jpg" />
+                            <small style="color: #718096; margin-top: 0.5rem; display: block;">Enter URL for your profile picture (optional)</small>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <a href="/User/Products" class="btn" style="background: #718096; color: white;">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    </main>
+</body>
+</html>
+
+
